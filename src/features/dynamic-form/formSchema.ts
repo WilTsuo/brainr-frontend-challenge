@@ -1,0 +1,39 @@
+import { z } from 'zod';
+
+const baseField = z.object({
+  name: z.string().min(1),
+  label: z.string(),
+  required: z.boolean().default(false),
+  defaultValue: z.string().optional(),
+});
+
+const textField = baseField.extend({ type: z.literal('text') });
+const numberField = baseField.extend({ type: z.literal('number') });
+const dateField = baseField.extend({ type: z.literal('date') });
+
+const selectField = baseField.extend({
+  type: z.literal('select'),
+  options: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
+  optionsSource: z
+    .object({ url: z.string().startsWith('/api/'), valueKey: z.string(), labelKey: z.string() })
+    .optional(),
+});
+
+const knownField = z.discriminatedUnion('type', [textField, numberField, dateField, selectField]);
+
+//! A field type this frontend does not know yet must not break the whole form.
+const unsupportedField = baseField
+  .extend({ type: z.string() })
+  .transform(({ type, ...field }) => ({ ...field, type: 'unsupported' as const, originalType: type }));
+
+export const formSchema = z.object({
+  schemaVersion: z.number().int().min(1),
+  id: z.string().min(1),
+  title: z.string().min(1),
+  endpoint: z.string().startsWith('/api/'),
+  // Order matters: unsupportedField accepts any type, so it must come last.
+  fields: z.array(z.union([knownField, unsupportedField])),
+});
+
+export type FormSchema = z.infer<typeof formSchema>;
+export type FormField = FormSchema['fields'][number];
