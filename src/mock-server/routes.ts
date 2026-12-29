@@ -6,6 +6,7 @@
 // inconsistency of the backend and is not expected to change soon.
 
 import { db, nextId, todayIso, type InspectionResult } from './db';
+import { forms } from './forms';
 
 export interface MockResponse {
   status: number;
@@ -45,6 +46,26 @@ const listProducts: Route = {
 };
 
 // ---------------------------------------------------------------------------
+// GET /api/forms
+// GET /api/forms/<id>
+// ---------------------------------------------------------------------------
+
+const listForms: Route = {
+  method: 'GET',
+  path: '/api/forms',
+  handle: () => ({
+    status: 200,
+    body: forms.map(({ id, title }) => ({ id, title })),
+  }),
+};
+
+const formRoutes: Route[] = forms.map((form) => ({
+  method: 'GET',
+  path: `/api/forms/${form.id}`,
+  handle: () => ({ status: 200, body: form }),
+}));
+
+// ---------------------------------------------------------------------------
 // POST /api/production-orders
 // Errors: 422 / 409 with { errors: [{ field, code, message }] }
 // ---------------------------------------------------------------------------
@@ -63,7 +84,11 @@ const createProductionOrder: Route = {
 
     const quantity = input.quantity;
     if (typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity <= 0) {
-      errors.push({ field: 'quantity', code: 'INVALID_QUANTITY', message: 'Quantity must be a positive whole number.' });
+      errors.push({
+        field: 'quantity',
+        code: 'INVALID_QUANTITY',
+        message: 'Quantity must be a positive whole number.',
+      });
     } else if (quantity > MAX_PLANT_CAPACITY) {
       errors.push({
         field: 'quantity',
@@ -168,4 +193,4 @@ const createQualityInspection: Route = {
   },
 };
 
-export const routes: Route[] = [listProducts, createProductionOrder, createQualityInspection];
+export const routes: Route[] = [listProducts, createProductionOrder, createQualityInspection, listForms, ...formRoutes];

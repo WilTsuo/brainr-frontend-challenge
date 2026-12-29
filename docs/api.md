@@ -23,6 +23,64 @@ Lista de produtos.
 
 ---
 
+## `GET /api/forms`
+
+Lista dos formulários disponíveis, usada na navegação.
+
+**200**
+```json
+[
+  { "id": "production-order", "title": "Production Order" },
+  { "id": "quality-inspection", "title": "Quality Inspection" }
+]
+```
+
+---
+
+## `GET /api/forms/<id>`
+
+Definição de um formulário. O frontend usa-a para desenhar o ecrã.
+
+**200**
+```json
+{
+  "schemaVersion": 1,
+  "id": "production-order",
+  "title": "Production Order",
+  "endpoint": "/api/production-orders",
+  "fields": [
+    {
+      "name": "productCode",
+      "type": "select",
+      "label": "Product",
+      "required": true,
+      "defaultValue": "PRD-A",
+      "optionsSource": { "url": "/api/products", "valueKey": "code", "labelKey": "name" }
+    },
+    { "name": "quantity", "type": "number", "label": "Quantity", "required": true, "defaultValue": "100" },
+    { "name": "productionDate", "type": "date", "label": "Production date", "required": true, "defaultValue": "today" }
+  ]
+}
+```
+
+**Formulário**
+- `schemaVersion`: versão do formato desta definição.
+- `endpoint`: para onde o formulário é enviado, por `POST`.
+- `fields`: os campos, pela ordem em que aparecem no ecrã.
+
+**Campos**
+- `name`: nome da propriedade no pedido. É também o nome que o backend usa nos erros por campo.
+- `type`: `text`, `number`, `date` ou `select`.
+- `label`: texto mostrado ao utilizador.
+- `required`: se o campo é obrigatório.
+- `defaultValue` (opcional): valor inicial, sempre em texto. Num campo `date`, `today` significa a data local do browser.
+- `options` (opcional): opções fixas de um `select`, no formato `{ "value", "label" }`.
+- `optionsSource` (opcional): opções de um `select` que vêm de outro endpoint. `url` é o endereço, `valueKey` a propriedade com o valor a enviar e `labelKey` a propriedade com o texto a mostrar.
+
+**404**: não existe um formulário com esse `id`.
+
+---
+
 ## `POST /api/production-orders`
 
 Cria uma ordem de produção.
