@@ -242,3 +242,22 @@ body {
   margin: 0;
   color: var(--text-main);
 }
+
+/* Dynamic form fields ------------------------------------------------------- */
+
+.field-error {
+  margin: var(--spacing-tiny) 0 0;
+  color: var(--semantic-negative-main);
+}
+
+.field-unsupported {
+  margin: 0;
+  padding: var(--spacing-x-short);
+  color: var(--text-main);
+  background: var(--semantic-critical-light);
+  border-radius: var(--corner-radius-medium);
+}
+
+.card [aria-invalid='true'] {
+  border-color: var(--borders-form-error);
+}
