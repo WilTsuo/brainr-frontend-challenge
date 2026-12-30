@@ -1,0 +1,65 @@
+@use '../mixins';
+
+.start-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--spacing-large) var(--spacing-short);
+
+  h1 {
+    margin: 0 0 var(--spacing-medium);
+    font-size: 20px;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--text-emphasis);
+  }
+}
+
+.start-page-clients {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--spacing-short);
+}
+
+.client-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-x-short);
+  padding: 0 0 var(--spacing-short);
+  overflow: hidden;
+  font: inherit;
+  text-align: left;
+  color: var(--text-main);
+  background: var(--background-layout-content);
+  border: 1px solid var(--borders-card);
+  border-radius: var(--corner-radius-high);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+
+  .shellbar {
+    height: 72px;
+    justify-content: center;
+  }
+
+  > :not(.shellbar) {
+    padding: 0 var(--spacing-short);
+  }
+
+  &:hover {
+    border-color: var(--action-main);
+  }
+
+  &:focus-visible {
+    @include mixins.focus-outline(2px);
+  }
+}
+
+.start-page-languages {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-short);
+  margin-top: var(--spacing-medium);
+
+  a {
+    color: var(--action-main);
+  }
+}

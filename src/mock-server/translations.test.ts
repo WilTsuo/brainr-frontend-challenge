@@ -1,26 +1,38 @@
 import { describe, expect, it } from 'vitest';
 import type { FormDefinition } from './forms';
+import { startSession } from './session';
 
-async function getTexts(url: string): Promise<string[]> {
-  const form = (await (await fetch(url)).json()) as FormDefinition;
-  return [form.title, ...form.fields.flatMap((field) => [field.label, field.section ?? '', ...(field.options ?? []).map(({ label }) => label)])];
+async function get<T>(url: string): Promise<T> {
+  return (await (await fetch(url)).json()) as T;
+}
+
+// Every text of every form of the customer that is signed in.
+async function getTexts(language: string): Promise<string[]> {
+  const list = await get<{ id: string }[]>('/api/forms');
+  const forms = await Promise.all(list.map(({ id }) => get<FormDefinition>(`/api/forms/${id}?lang=${language}`)));
+  return forms.flatMap(({ title, fields }) => [
+    title,
+    ...fields.flatMap(({ label, section, options = [] }) => [
+      label,
+      ...(section ? [section] : []),
+      ...options.map((option) => option.label),
+    ]),
+  ]);
 }
 
 describe('translations', () => {
-  const forms = ['production-order', 'bird-reception', 'quality-inspection', 'dispatch'];
-  const clients = ['lusiaves', 'campoaves'];
+  it.each(['lusiaves', 'campoaves'])('translates every text of the forms of %s', async (client) => {
+    startSession(client);
+    const english = await getTexts('en');
+    const portuguese = await getTexts('pt');
 
-  it.each(forms.flatMap((form) => clients.map((client) => [form, client])))(
-    'translates every text of %s for %s',
-    async (form, client) => {
-      const english = await getTexts(`/api/forms/${form}?client=${client}`);
-      const portuguese = await getTexts(`/api/forms/${form}?client=${client}&lang=pt`);
-
-      expect(portuguese.filter((text) => text !== '' && english.includes(text))).toEqual([]);
-    },
-  );
+    expect(portuguese.filter((text) => english.includes(text))).toEqual(
+      // Products are data, not texts of the form.
+      english.filter((text) => /^Product [A-C]$/.test(text)),
+    );
+  });
 
   it('answers in English when the language is unknown', async () => {
-    expect(await getTexts('/api/forms/production-order?lang=xx')).toEqual(await getTexts('/api/forms/production-order'));
+    expect(await getTexts('xx')).toEqual(await getTexts('en'));
   });
 });

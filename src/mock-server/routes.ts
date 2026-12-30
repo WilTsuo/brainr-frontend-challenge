@@ -5,9 +5,10 @@
 // different times, so their error formats differ. This is a known legacy
 // inconsistency of the backend and is not expected to change soon.
 
-import { db, nextId, todayIso, type InspectionResult } from './db';
+import { getDb, nextId, todayIso, type InspectionResult } from './db';
 import { forms, getFormsForClient } from './forms';
-import { getThemeForClient } from './themes';
+import { clients } from './clients';
+import { endSession, getSessionClient, startSession } from './session';
 import { getTranslate, translateForm } from './translations';
 import { asRecord, ISO_DATE } from './validation';
 import { isBatchOrdered, isBatchReceived, workflowRoutes } from './workflow';
@@ -36,7 +37,7 @@ function getCustomFields(input: Record<string, unknown>, knownFields: string[]):
 }
 
 function productExists(code: unknown): boolean {
-  return typeof code === 'string' && db.products.some((p) => p.code === code);
+  return typeof code === 'string' && getDb().products.some((p) => p.code === code);
 }
 
 // ---------------------------------------------------------------------------
@@ -45,7 +46,7 @@ function productExists(code: unknown): boolean {
 const listProducts: Route = {
   method: 'GET',
   path: '/api/products',
-  handle: () => ({ status: 200, body: db.products }),
+  handle: () => ({ status: 200, body: getDb().products }),
 };
 
 // ---------------------------------------------------------------------------
@@ -58,7 +59,7 @@ const listForms: Route = {
   path: '/api/forms',
   handle: ({ query }) => {
     const translate = getTranslate(query.get('lang'));
-    return { status: 200, body: getFormsForClient(query.get('client')).map(({ id, title }) => ({ id, title: translate(title) })) };
+    return { status: 200, body: getFormsForClient(getSessionClient()).map(({ id, title }) => ({ id, title: translate(title) })) };
   },
 };
 
@@ -66,19 +67,54 @@ const formRoutes: Route[] = forms.map(({ id }) => ({
   method: 'GET',
   path: `/api/forms/${id}`,
   handle: ({ query }) => {
-    const form = getFormsForClient(query.get('client')).find((candidate) => candidate.id === id);
+    const form = getFormsForClient(getSessionClient()).find((candidate) => candidate.id === id);
     if (!form) return { status: 404, body: { message: 'This customer does not have this form.' } };
     return { status: 200, body: translateForm(form, getTranslate(query.get('lang'))) };
   },
 }));
 
 // ---------------------------------------------------------------------------
-// GET /api/theme
+// GET /api/clients
+// GET, POST and DELETE /api/session
 // ---------------------------------------------------------------------------
-const getTheme: Route = {
+const listClients: Route = {
   method: 'GET',
-  path: '/api/theme',
-  handle: ({ query }) => ({ status: 200, body: getThemeForClient(query.get('client')) }),
+  path: '/api/clients',
+  handle: ({ query }) => {
+    const translate = getTranslate(query.get('lang'));
+    return { status: 200, body: clients.map((client) => ({ ...client, description: translate(client.description) })) };
+  },
+};
+
+const NOT_SIGNED_IN: MockResponse = { status: 401, body: { message: 'Sign in first.' } };
+
+const getSession: Route = {
+  method: 'GET',
+  path: '/api/session',
+  handle: () => {
+    const client = clients.find(({ id }) => id === getSessionClient());
+    return client ? { status: 200, body: client } : NOT_SIGNED_IN;
+  },
+};
+
+const signIn: Route = {
+  method: 'POST',
+  path: '/api/session',
+  handle: ({ body }) => {
+    const client = clients.find(({ id }) => id === asRecord(body).clientId);
+    if (!client) return { status: 404, body: { message: 'This customer does not exist.' } };
+    startSession(client.id);
+    return { status: 201, body: client };
+  },
+};
+
+const signOut: Route = {
+  method: 'DELETE',
+  path: '/api/session',
+  handle: () => {
+    endSession();
+    return { status: 204 };
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -129,7 +165,7 @@ const createProductionOrder: Route = {
       return { status: 422, body: { errors } };
     }
 
-    const duplicate = db.productionOrders.find(
+    const duplicate = getDb().productionOrders.find(
       (o) => o.productCode === input.productCode && o.productionDate === productionDate,
     );
     if (duplicate) {
@@ -158,7 +194,7 @@ const createProductionOrder: Route = {
       createdAt: new Date().toISOString(),
       customFields: getCustomFields(input, ['productCode', 'quantity', 'productionDate']),
     };
-    db.productionOrders.push(record);
+    getDb().productionOrders.push(record);
     return { status: 201, body: record };
   },
 };
@@ -199,7 +235,7 @@ const createQualityInspection: Route = {
       return { status: 400, body: { message: 'Validation failed', fieldErrors } };
     }
 
-    const duplicate = db.qualityInspections.find(
+    const duplicate = getDb().qualityInspections.find(
       (i) => i.productCode === input.productCode && i.inspectionDate === inspectionDate,
     );
     if (duplicate) {
@@ -223,17 +259,35 @@ const createQualityInspection: Route = {
       createdAt: new Date().toISOString(),
       customFields: getCustomFields(input, ['productCode', 'result', 'inspectionDate']),
     };
-    db.qualityInspections.push(record);
+    getDb().qualityInspections.push(record);
     return { status: 201, body: record };
   },
 };
 
-export const routes: Route[] = [
+// The customer always comes from the session, never from what the page sends.
+function protect(route: Route): Route {
+  return {
+    ...route,
+    handle: (request) => {
+      const client = getSessionClient();
+      if (!client) return NOT_SIGNED_IN;
+
+      const canSave = getFormsForClient(client).some(({ endpoint }) => endpoint === route.path);
+      if (route.method === 'POST' && !canSave) {
+        return { status: 403, body: { message: 'This customer does not have this form.' } };
+      }
+      return route.handle(request);
+    },
+  };
+}
+
+const protectedRoutes: Route[] = [
   listProducts,
   listForms,
   ...formRoutes,
-  getTheme,
   createProductionOrder,
   createQualityInspection,
   ...workflowRoutes,
 ];
+
+export const routes: Route[] = [listClients, getSession, signIn, signOut, ...protectedRoutes.map(protect)];

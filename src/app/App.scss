@@ -21,6 +21,21 @@
   width: auto;
 }
 
+.sign-out {
+  margin-left: auto;
+  padding: var(--spacing-tiny) var(--spacing-short);
+  font: inherit;
+  color: var(--text-main);
+  background: var(--background-layout-content);
+  border: none;
+  border-radius: var(--corner-radius-rounded);
+  cursor: pointer;
+
+  &:focus-visible {
+    @include mixins.focus-outline(2px);
+  }
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;

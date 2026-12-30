@@ -1,16 +1,28 @@
-// Look of the application for each customer.
+// The customers of the system and how the application looks for each one.
 // The contract is documented in docs/api.md.
 
-interface Theme {
+export interface Client {
+  id: string;
   customerName: string;
+  description: string;
   logoUrl: string;
   iconUrl: string;
   cssVariables: Record<string, string>;
 }
 
-const themes: Record<string, Theme> = {
-  lusiaves: {
+export const clients: Client[] = [
+  {
+    id: 'brainr',
+    customerName: 'BRAINR',
+    description: 'The two original screens.',
+    logoUrl: '/brainr-logo.svg',
+    iconUrl: '/favicon.png',
+    cssVariables: {},
+  },
+  {
+    id: 'lusiaves',
     customerName: 'Lusiaves',
+    description: 'Own fields and theme, and a batch followed from order to dispatch.',
     logoUrl: '/lusiaves/lusiaves-logo.svg',
     iconUrl: '/lusiaves/lusiaves-icon.svg',
     // Buttons keep their color, because red already means error in the forms.
@@ -23,8 +35,10 @@ const themes: Record<string, Theme> = {
       '--shellbar-logo-height': '36px',
     },
   },
-  campoaves: {
+  {
+    id: 'campoaves',
     customerName: 'Campoaves',
+    description: 'The same steps with other fields: the bird type is chosen in the order.',
     logoUrl: '/campo-aves/campoaves-logo.svg',
     iconUrl: '/campo-aves/campoaves-icon.png',
     cssVariables: {
@@ -35,9 +49,4 @@ const themes: Record<string, Theme> = {
       '--shellbar-logo-height': '36px',
     },
   },
-};
-
-// Customers without a theme get null and keep the standard look.
-export function getThemeForClient(client: string | null): Theme | null {
-  return client ? (themes[client] ?? null) : null;
-}
+];

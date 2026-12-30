@@ -2,6 +2,8 @@ import { getLanguage, type Language } from './language';
 
 // Only the texts that belong to the frontend. Labels and errors arrive from the backend already translated.
 const english = {
+  chooseSystem: 'Choose the system you want to test',
+  signOut: 'Sign out',
   save: 'Save',
   saving: 'Saving…',
   saved: 'Saved',
@@ -24,6 +26,8 @@ type TextKey = keyof typeof english;
 const texts: Record<Language, Record<TextKey, string>> = {
   en: english,
   pt: {
+    chooseSystem: 'Escolha o sistema que quer testar',
+    signOut: 'Sair',
     save: 'Gravar',
     saving: 'A gravar…',
     saved: 'Gravado',

@@ -30,6 +30,13 @@ const portuguese: Record<string, string> = {
   'Net weight (kg)': 'Peso líquido (kg)',
   'Dispatch date': 'Data de expedição',
 
+  // Customers
+  'The two original screens.': 'Os dois ecrãs originais.',
+  'Own fields and theme, and a batch followed from order to dispatch.':
+    'Campos e tema próprios, e um lote seguido da ordem à expedição.',
+  'The same steps with other fields: the bird type is chosen in the order.':
+    'Os mesmos passos com outros campos: o tipo de ave é escolhido na ordem.',
+
   // Sections
   Transport: 'Transporte',
   Birds: 'Aves',

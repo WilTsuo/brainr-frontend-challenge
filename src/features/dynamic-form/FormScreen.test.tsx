@@ -8,6 +8,8 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
+const signIn = (clientId: string) => fetch('/api/session', { method: 'POST', body: JSON.stringify({ clientId }) });
+
 describe('FormScreen', () => {
   it.each(['production-order', 'quality-inspection'])('loads and saves the %s form', async (formId) => {
     render(<FormScreen formId={formId} />);
@@ -24,7 +26,7 @@ describe('FormScreen', () => {
   });
 
   it('shows the message of the backend after saving, when there is one', async () => {
-    window.history.replaceState(null, '', '/?client=lusiaves');
+    await signIn('lusiaves');
     const order = { productCode: 'PRD-A', quantity: 1, productionDate: toIsoDate(new Date()), batchNumber: 'L-001' };
     await fetch('/api/production-orders', { method: 'POST', body: JSON.stringify(order) });
     render(<FormScreen formId="bird-reception" />);
@@ -60,7 +62,7 @@ describe('FormScreen', () => {
   });
 
   it('shows the extra fields of a customer', async () => {
-    window.history.replaceState(null, '', '/?client=lusiaves');
+    await signIn('lusiaves');
     render(<FormScreen formId="production-order" />);
 
     await userEvent.type(await screen.findByLabelText('Batch number'), 'L-001');

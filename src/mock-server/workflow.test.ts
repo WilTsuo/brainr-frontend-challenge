@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { todayIso } from './db';
+import { startSession } from './session';
+
+beforeEach(() => {
+  startSession('lusiaves');
+});
 
 async function post(path: string, body: unknown) {
   const response = await fetch(path, { method: 'POST', body: JSON.stringify(body) });
@@ -84,21 +89,5 @@ describe('weight of a batch', () => {
 
     const second = await post('/api/dispatches', { ...dispatch, netWeight: 1000 });
     expect(second.body.message).toBe('Batch L-001: 12000 kg came in, 9000 kg went out (75%).');
-  });
-});
-
-describe('forms of each customer', () => {
-  it('lists reception and dispatch only for the customers that have them', async () => {
-    const getIds = async (url: string) =>
-      ((await (await fetch(url)).json()) as { id: string }[]).map((form) => form.id);
-
-    expect(await getIds('/api/forms')).toEqual(['production-order', 'quality-inspection']);
-    expect(await getIds('/api/forms?client=lusiaves')).toEqual([
-      'production-order',
-      'bird-reception',
-      'quality-inspection',
-      'dispatch',
-    ]);
-    expect((await fetch('/api/forms/dispatch')).status).toBe(404);
   });
 });

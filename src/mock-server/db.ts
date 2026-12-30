@@ -1,5 +1,8 @@
 // In-memory "database" for the simulated backend.
+// Each customer has its own, so one can never read or change the data of another.
 // Data is lost on page reload.
+
+import { getSessionClient } from './session';
 
 export interface Product {
   code: string;
@@ -55,10 +58,16 @@ function seed(): Db {
   };
 }
 
-export let db: Db = seed();
+let databases: Record<string, Db> = {};
+
+// The database of the customer that is signed in.
+export function getDb(): Db {
+  const client = getSessionClient() ?? '';
+  return (databases[client] ??= seed());
+}
 
 export function resetDb(): void {
-  db = seed();
+  databases = {};
 }
 
 let sequence = 0;

@@ -1,28 +1,28 @@
 // Rules that keep the steps of a batch in order: order, reception, inspection and dispatch.
 // The contract is documented in docs/api.md.
 
-import { db, nextId, todayIso } from './db';
+import { getDb, nextId, todayIso } from './db';
 import type { MockResponse, Route } from './routes';
 import { getTranslate, type Translate } from './translations';
 import { asRecord, ISO_DATE } from './validation';
 
 export function isBatchOrdered(batchNumber: unknown): boolean {
-  return db.productionOrders.some((order) => order.customFields.batchNumber === batchNumber);
+  return getDb().productionOrders.some((order) => order.customFields.batchNumber === batchNumber);
 }
 
 export function isBatchReceived(batchNumber: unknown): boolean {
-  return db.birdReceptions.some((reception) => reception.batchNumber === batchNumber);
+  return getDb().birdReceptions.some((reception) => reception.batchNumber === batchNumber);
 }
 
 function isBatchApproved(batchNumber: unknown): boolean {
-  return db.qualityInspections.some(
+  return getDb().qualityInspections.some(
     (inspection) => inspection.customFields.batchNumber === batchNumber && inspection.result === 'APPROVED',
   );
 }
 
 // A customer may not choose the bird type in the order, and then any type is accepted.
 function isOrderedBirdType(batchNumber: unknown, birdType: unknown): boolean {
-  const order = db.productionOrders.find((candidate) => candidate.customFields.batchNumber === batchNumber);
+  const order = getDb().productionOrders.find((candidate) => candidate.customFields.batchNumber === batchNumber);
   const orderedType = order?.customFields.birdType;
   return orderedType === undefined || orderedType === birdType;
 }
@@ -31,12 +31,12 @@ function isOrderedBirdType(batchNumber: unknown, birdType: unknown): boolean {
 const round = (weight: number) => Math.round(weight * 100) / 100;
 
 function getReceivedWeight(batchNumber: unknown): number {
-  const reception = db.birdReceptions.find((candidate) => candidate.batchNumber === batchNumber);
+  const reception = getDb().birdReceptions.find((candidate) => candidate.batchNumber === batchNumber);
   return round(Number(reception?.data.birdCount ?? 0) * Number(reception?.data.averageWeight ?? 0));
 }
 
 function getDispatchedWeight(batchNumber: unknown): number {
-  const dispatches = db.dispatches.filter((candidate) => candidate.batchNumber === batchNumber);
+  const dispatches = getDb().dispatches.filter((candidate) => candidate.batchNumber === batchNumber);
   return round(dispatches.reduce((total, { data }) => total + Number(data.netWeight), 0));
 }
 
@@ -103,7 +103,7 @@ const createBirdReception: Route = {
     }
 
     const record = { id: nextId('BR'), batchNumber, data: input, createdAt: new Date().toISOString() };
-    db.birdReceptions.push(record);
+    getDb().birdReceptions.push(record);
 
     const message = translate('Batch {batch}: {received} kg came in.', {
       batch: batchNumber,
@@ -159,7 +159,7 @@ const createDispatch: Route = {
     }
 
     const record = { id: nextId('DP'), batchNumber, data: input, createdAt: new Date().toISOString() };
-    db.dispatches.push(record);
+    getDb().dispatches.push(record);
 
     const dispatched = getDispatchedWeight(batchNumber);
     const message = translate('Batch {batch}: {received} kg came in, {dispatched} kg went out ({percentage}%).', {

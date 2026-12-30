@@ -1,13 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { App } from './App';
 
 describe('App', () => {
-  afterEach(() => {
-    window.history.replaceState(null, '', '/');
-  });
-
   it('opens the first form and switches to another one', async () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Production Order' })).toBeInTheDocument();
@@ -18,13 +14,23 @@ describe('App', () => {
     expect(screen.queryByLabelText('Quantity')).not.toBeInTheDocument();
   });
 
-  it('uses the logo, icon and title of the customer', async () => {
-    window.history.replaceState(null, '', '/?client=lusiaves');
+  it('asks for the system first, and uses the logo, icon and title of the chosen one', async () => {
+    await fetch('/api/session', { method: 'DELETE' });
     render(<App />);
-    expect(screen.queryByRole('img', { name: 'BRAINR' })).not.toBeInTheDocument();
+
+    await userEvent.click(await screen.findByRole('button', { name: /Lusiaves/ }));
 
     expect(await screen.findByRole('img', { name: 'Lusiaves' })).toBeInTheDocument();
     expect(document.head.querySelector('link[rel="icon"]')).toHaveAttribute('href', '/lusiaves/lusiaves-icon.svg');
     expect(document.title).toBe('Lusiaves');
+  });
+
+  it('goes back to the start page after signing out', async () => {
+    render(<App />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+
+    expect(await screen.findByRole('heading', { name: 'Choose the system you want to test' })).toBeInTheDocument();
+    expect((await fetch('/api/forms')).status).toBe(401);
   });
 });

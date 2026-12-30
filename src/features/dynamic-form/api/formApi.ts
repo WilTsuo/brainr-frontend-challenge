@@ -1,17 +1,17 @@
 import { z } from 'zod';
 import { getJson } from '../../../lib/getJson';
 import { getText } from '../../../lib/texts';
-import { withSession } from '../../../lib/withSession';
+import { withLanguage } from '../../../lib/withLanguage';
 import { formListSchema, formSchema, type FormField, type FormSchema, type FormSummary } from '../schema/formSchema';
 import { toRequestBody } from '../schema/formValues';
 import { moveHiddenErrors, normalizeErrors, type FormErrors } from './normalizeErrors';
 
 export async function getFormList(): Promise<FormSummary[]> {
-  return formListSchema.parse(await getJson(withSession('/api/forms'), 'Could not load the list of forms.'));
+  return formListSchema.parse(await getJson(withLanguage('/api/forms'), 'Could not load the list of forms.'));
 }
 
 export async function getForm(id: string): Promise<FormSchema> {
-  const form = formSchema.parse(await getJson(withSession(`/api/forms/${id}`), `Could not load form "${id}".`));
+  const form = formSchema.parse(await getJson(withLanguage(`/api/forms/${id}`), `Could not load form "${id}".`));
   return { ...form, fields: await Promise.all(form.fields.map(loadOptions)) };
 }
 
@@ -26,7 +26,7 @@ export interface SubmitResult {
 // The form was saved when there are no errors.
 export async function submitForm(form: FormSchema, values: Record<string, string>): Promise<SubmitResult> {
   try {
-    const response = await fetch(withSession(form.endpoint), {
+    const response = await fetch(withLanguage(form.endpoint), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(toRequestBody(form, values)),

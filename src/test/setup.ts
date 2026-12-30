@@ -3,11 +3,14 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 import { installMockServer } from '../mock-server/install';
 import { resetDb } from '../mock-server/db';
+import { startSession } from '../mock-server/session';
 
 installMockServer({ latencyMs: 0 });
 
 beforeEach(() => {
   resetDb();
+  // Most tests are about the original screens. The others sign in as another customer.
+  startSession('brainr');
 });
 
 afterEach(() => {

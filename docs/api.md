@@ -8,6 +8,35 @@ Todas as datas usam o formato `YYYY-MM-DD`. "Hoje" é a data local do browser.
 
 ---
 
+## Sessão
+
+O cliente vem **sempre da sessão**, e nunca do endereço ou do corpo do pedido. Sem sessão, todos os endpoints respondem **401**, exceto `GET /api/clients` e os de `/api/session`. Gravar num formulário que o cliente não tem dá **403**. Cada cliente tem os seus próprios dados.
+
+A sessão é simulada: num sistema real, seria um cookie que a página não conseguia ler nem alterar, e haveria palavra-passe.
+
+| Endpoint | O que faz |
+| --- | --- |
+| `GET /api/clients` | Lista dos clientes, para a página inicial |
+| `POST /api/session` com `{ "clientId": "lusiaves" }` | Inicia a sessão. **404** se o cliente não existir |
+| `GET /api/session` | O cliente com sessão, ou **401** |
+| `DELETE /api/session` | Termina a sessão. **204** |
+
+Um cliente:
+```json
+{
+  "id": "lusiaves",
+  "customerName": "Lusiaves",
+  "description": "Own fields and theme, and a batch followed from order to dispatch.",
+  "logoUrl": "/lusiaves/lusiaves-logo.svg",
+  "iconUrl": "/lusiaves/lusiaves-icon.svg",
+  "cssVariables": { "--primary-main": "#c8140c" }
+}
+```
+
+- `cssVariables`: variáveis CSS de `src/styles.css` a substituir.
+
+---
+
 ## Língua
 
 Todos os endpoints de formulários, incluindo os `POST`, aceitam `lang` (opcional) na query: `en`, por defeito, ou `pt`. O backend responde com os títulos, as labels, as opções e os erros nessa língua. Um texto sem tradução vem em inglês. Os valores, como `APPROVED`, nunca são traduzidos.
@@ -33,8 +62,7 @@ Lista de produtos.
 
 Lista dos formulários disponíveis, pela ordem do trabalho. É usada na navegação.
 
-**Query**
-- `client` (opcional): alguns formulários só existem para alguns clientes.
+Só vêm os formulários do cliente que tem sessão.
 
 **200**
 ```json
@@ -50,8 +78,7 @@ Lista dos formulários disponíveis, pela ordem do trabalho. É usada na navega�
 
 Definição de um formulário. O frontend usa-a para desenhar o ecrã.
 
-**Query**
-- `client` (opcional): cliente para o qual se pede o formulário. O backend acrescenta os campos que só esse cliente usa. Simula a sessão: num sistema real, o backend sabia o cliente pelo login.
+O backend acrescenta os campos que só o cliente com sessão usa.
 
 **200**
 ```json
@@ -93,29 +120,6 @@ Definição de um formulário. O frontend usa-a para desenhar o ecrã.
 - `optionsSource` (opcional): opções de um `select` ou `search-select` que vêm de outro endpoint. `url` é o endereço, `valueKey` a propriedade com o valor a enviar e `labelKey` a propriedade com o texto a mostrar.
 
 **404**: não existe um formulário com esse `id`, ou o cliente não o tem.
-
----
-
-## `GET /api/theme`
-
-Aspeto da aplicação para um cliente.
-
-**Query**
-- `client` (opcional): igual ao de `GET /api/forms/<id>`.
-
-**200**
-```json
-{
-  "customerName": "Lusiaves",
-  "logoUrl": "/lusiaves/lusiaves-logo.svg",
-  "iconUrl": "/lusiaves/lusiaves-icon.svg",
-  "cssVariables": { "--primary-main": "#c8140c", "--background-tab-line": "#c8140c" }
-}
-```
-
-- `cssVariables`: variáveis CSS de `src/styles.css` a substituir.
-
-Um cliente sem tema recebe `null`, e a aplicação fica com o aspeto normal.
 
 ---
 
