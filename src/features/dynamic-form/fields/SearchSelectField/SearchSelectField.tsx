@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { FieldLayout } from '../FieldLayout';
 import type { FieldProps } from '../props';
 import { useFieldInput } from '../useFieldInput';
@@ -11,6 +11,12 @@ export function SearchSelectField(props: FieldProps) {
   // What the user is typing, or null when the list is closed.
   const [search, setSearch] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const activeOptionRef = useRef<HTMLLIElement>(null);
+
+  // Keeps the active option in sight when the list is longer than its box.
+  useEffect(() => {
+    activeOptionRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeIndex]);
 
   const options = field.type === 'search-select' ? (field.options ?? []) : [];
   const selectedLabel = options.find((option) => option.value === value)?.label ?? '';
@@ -88,6 +94,7 @@ export function SearchSelectField(props: FieldProps) {
               <li
                 key={option.value}
                 id={getOptionId(index)}
+                ref={index === activeIndex ? activeOptionRef : undefined}
                 role="option"
                 aria-selected={index === activeIndex}
                 // Keeps the focus in the input, so the list does not close before the click.
