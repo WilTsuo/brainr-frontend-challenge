@@ -37,6 +37,15 @@ describe('FormRenderer', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('already has an inspection');
   });
 
+  it('shows an error about a field that is not in the form', async () => {
+    const fields = inspection.fields.filter((field) => field.name !== 'inspectionDate');
+    render(<FormRenderer form={formSchema.parse({ ...inspection, fields })} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Inspection date is required.');
+  });
+
   it('blocks saving when a required field cannot be displayed', () => {
     const signature = { name: 'signature', type: 'signature', label: 'Signature', required: true };
     const form = formSchema.parse({ ...inspection, fields: [...inspection.fields, signature] });

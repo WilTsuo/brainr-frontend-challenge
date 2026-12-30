@@ -44,3 +44,16 @@ function fromErrorMap({ message, fieldErrors = {} }: z.infer<typeof errorMap>): 
   // The general message ("Validation failed") adds nothing once the fields show their own.
   return { fieldErrors, formError: hasFieldErrors ? null : message };
 }
+
+// An error about a field that is not on the screen would never be seen, so it joins the form error.
+export function moveHiddenErrors({ fieldErrors, formError }: FormErrors, visibleFields: string[]): FormErrors {
+  const result: FormErrors = { fieldErrors: {}, formError };
+  for (const [field, message] of Object.entries(fieldErrors)) {
+    if (visibleFields.includes(field)) {
+      result.fieldErrors[field] = message;
+    } else {
+      result.formError = result.formError ? `${result.formError} ${message}` : message;
+    }
+  }
+  return result;
+}

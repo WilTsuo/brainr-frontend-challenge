@@ -3,7 +3,7 @@ import { getJson } from '../../../lib/getJson';
 import { withClient } from '../../../lib/withClient';
 import { formListSchema, formSchema, type FormField, type FormSchema, type FormSummary } from '../schema/formSchema';
 import { toRequestBody } from '../schema/formValues';
-import { normalizeErrors, type FormErrors } from './normalizeErrors';
+import { moveHiddenErrors, normalizeErrors, type FormErrors } from './normalizeErrors';
 
 export async function getFormList(): Promise<FormSummary[]> {
   return formListSchema.parse(await getJson('/api/forms', 'Could not load the list of forms.'));
@@ -26,7 +26,8 @@ export async function submitForm(form: FormSchema, values: Record<string, string
     if (response.ok) {
       return null;
     }
-    return normalizeErrors(await response.json());
+    const visibleFields = form.fields.filter((field) => field.type !== 'unsupported').map((field) => field.name);
+    return moveHiddenErrors(normalizeErrors(await response.json()), visibleFields);
   } catch {
     // The request never got an answer, or the answer was not JSON.
     return { fieldErrors: {}, formError: 'Could not reach the server. Please try again.' };
