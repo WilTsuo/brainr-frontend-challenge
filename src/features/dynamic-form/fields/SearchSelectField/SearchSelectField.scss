@@ -24,6 +24,10 @@
     border-radius: var(--corner-radius-soft);
     cursor: pointer;
 
+    @media (pointer: coarse) {
+      padding: var(--spacing-short);
+    }
+
     &:hover,
     &[aria-selected='true'] {
       background: var(--action-lightest);

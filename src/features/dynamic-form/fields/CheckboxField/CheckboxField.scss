@@ -8,4 +8,13 @@
     height: 18px;
     margin: 0;
   }
+
+  @media (pointer: coarse) {
+    min-height: var(--control-height);
+
+    input {
+      width: 28px;
+      height: 28px;
+    }
+  }
 }

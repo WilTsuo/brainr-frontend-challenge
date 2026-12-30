@@ -71,6 +71,14 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Touch screens, such as phones, tablets and kiosks: bigger targets for fingers and gloves. */
+@media (pointer: coarse) {
+  :root {
+    --control-height: 48px;
+    --text-300: 16px;
+  }
+}
+
 body {
   margin: 0;
 }
