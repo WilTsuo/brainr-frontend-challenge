@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { getText } from '../../../../lib/texts';
 import { FieldLayout } from '../FieldLayout';
 import type { FieldProps } from '../props';
 import { useFieldInput } from '../useFieldInput';
@@ -76,7 +77,7 @@ export function SearchSelectField(props: FieldProps) {
           type="text"
           role="combobox"
           autoComplete="off"
-          placeholder="Type to search…"
+          placeholder={getText('typeToSearch')}
           {...inputProps}
           value={search ?? selectedLabel}
           aria-autocomplete="list"
@@ -108,7 +109,7 @@ export function SearchSelectField(props: FieldProps) {
         )}
         {isOpen && matches.length === 0 && (
           <p role="status" className="search-select-list">
-            No results
+            {getText('noResults')}
           </p>
         )}
       </div>

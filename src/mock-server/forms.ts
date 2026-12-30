@@ -9,7 +9,7 @@ interface FieldDefinition {
   optionsSource?: { url: string; valueKey: string; labelKey: string };
 }
 
-interface FormDefinition {
+export interface FormDefinition {
   schemaVersion: number;
   id: string;
   title: string;

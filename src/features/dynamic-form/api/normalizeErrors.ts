@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getText } from '../../../lib/texts';
 
 export interface FormErrors {
   fieldErrors: Record<string, string>;
@@ -24,7 +25,7 @@ export function normalizeErrors(body: unknown): FormErrors {
   const map = errorMap.safeParse(body);
   if (map.success) return fromErrorMap(map.data);
 
-  return { fieldErrors: {}, formError: 'Unexpected error. Please try again.' };
+  return { fieldErrors: {}, formError: getText('unexpectedError') };
 }
 
 function fromErrorList({ errors }: z.infer<typeof errorList>): FormErrors {

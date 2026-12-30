@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { formatDate, isIsoDate, parseDate } from '../../../../lib/date';
+import { getText } from '../../../../lib/texts';
 import { FieldLayout } from '../FieldLayout';
 import type { FieldProps } from '../props';
 import { useFieldInput } from '../useFieldInput';
@@ -19,15 +20,15 @@ export function DateField(props: FieldProps) {
           type="text"
           {...inputProps}
           value={formatDate(value)}
-          placeholder="dd/mm/yyyy"
+          placeholder={getText('dateFormat')}
           pattern="\d{2}/\d{2}/\d{4}"
-          title="dd/mm/yyyy"
+          title={getText('dateFormat')}
           onChange={(event) => onChange(parseDate(event.target.value) ?? event.target.value)}
         />
         <button
           type="button"
           className="date-field-button"
-          aria-label={`Open calendar for ${field.label}`}
+          aria-label={`${getText('openCalendar')} ${field.label}`}
           disabled={isDisabled}
           onClick={() => calendarRef.current?.showPicker()}
         >

@@ -8,6 +8,7 @@
 import { db, nextId, todayIso, type InspectionResult } from './db';
 import { forms, getFormForClient } from './forms';
 import { getThemeForClient } from './themes';
+import { getTranslate, translateForm } from './translations';
 
 export interface MockResponse {
   status: number;
@@ -59,16 +60,19 @@ const listProducts: Route = {
 const listForms: Route = {
   method: 'GET',
   path: '/api/forms',
-  handle: () => ({
-    status: 200,
-    body: forms.map(({ id, title }) => ({ id, title })),
-  }),
+  handle: ({ query }) => {
+    const translate = getTranslate(query.get('lang'));
+    return { status: 200, body: forms.map(({ id, title }) => ({ id, title: translate(title) })) };
+  },
 };
 
 const formRoutes: Route[] = forms.map((form) => ({
   method: 'GET',
   path: `/api/forms/${form.id}`,
-  handle: ({ query }) => ({ status: 200, body: getFormForClient(form, query.get('client')) }),
+  handle: ({ query }) => ({
+    status: 200,
+    body: translateForm(getFormForClient(form, query.get('client')), getTranslate(query.get('lang'))),
+  }),
 }));
 
 // ---------------------------------------------------------------------------
@@ -89,12 +93,13 @@ const MAX_PLANT_CAPACITY = 5000;
 const createProductionOrder: Route = {
   method: 'POST',
   path: '/api/production-orders',
-  handle: ({ body }) => {
+  handle: ({ body, query }) => {
+    const translate = getTranslate(query.get('lang'));
     const input = asRecord(body);
     const errors: { field: string | null; code: string; message: string }[] = [];
 
     if (!productExists(input.productCode)) {
-      errors.push({ field: 'productCode', code: 'UNKNOWN_PRODUCT', message: 'Unknown product.' });
+      errors.push({ field: 'productCode', code: 'UNKNOWN_PRODUCT', message: translate('Unknown product.') });
     }
 
     const quantity = input.quantity;
@@ -102,21 +107,21 @@ const createProductionOrder: Route = {
       errors.push({
         field: 'quantity',
         code: 'INVALID_QUANTITY',
-        message: 'Quantity must be a positive whole number.',
+        message: translate('Quantity must be a positive whole number.'),
       });
     } else if (quantity > MAX_PLANT_CAPACITY) {
       errors.push({
         field: 'quantity',
         code: 'MAX_CAPACITY',
-        message: `Quantity exceeds the plant capacity (${MAX_PLANT_CAPACITY}).`,
+        message: translate('Quantity exceeds the plant capacity ({max}).', { max: MAX_PLANT_CAPACITY }),
       });
     }
 
     const productionDate = input.productionDate;
     if (typeof productionDate !== 'string' || !ISO_DATE.test(productionDate)) {
-      errors.push({ field: 'productionDate', code: 'INVALID_DATE', message: 'Production date is required.' });
+      errors.push({ field: 'productionDate', code: 'INVALID_DATE', message: translate('Production date is required.') });
     } else if (productionDate < todayIso()) {
-      errors.push({ field: 'productionDate', code: 'DATE_IN_PAST', message: 'Production date cannot be in the past.' });
+      errors.push({ field: 'productionDate', code: 'DATE_IN_PAST', message: translate('Production date cannot be in the past.') });
     }
 
     if (errors.length > 0) {
@@ -134,7 +139,10 @@ const createProductionOrder: Route = {
             {
               field: null,
               code: 'DUPLICATE_ORDER',
-              message: `Production order ${duplicate.id} already exists for this product on ${String(productionDate)}.`,
+              message: translate('Production order {id} already exists for this product on {date}.', {
+                id: duplicate.id,
+                date: productionDate as string,
+              }),
             },
           ],
         },
@@ -164,21 +172,22 @@ const RESULTS: InspectionResult[] = ['APPROVED', 'REJECTED'];
 const createQualityInspection: Route = {
   method: 'POST',
   path: '/api/quality-inspections',
-  handle: ({ body }) => {
+  handle: ({ body, query }) => {
+    const translate = getTranslate(query.get('lang'));
     const input = asRecord(body);
     const fieldErrors: Record<string, string> = {};
 
     if (!productExists(input.productCode)) {
-      fieldErrors.productCode = 'Unknown product.';
+      fieldErrors.productCode = translate('Unknown product.');
     }
     if (!RESULTS.includes(input.result as InspectionResult)) {
-      fieldErrors.result = 'Result must be APPROVED or REJECTED.';
+      fieldErrors.result = translate('Result must be APPROVED or REJECTED.');
     }
     const inspectionDate = input.inspectionDate;
     if (typeof inspectionDate !== 'string' || !ISO_DATE.test(inspectionDate)) {
-      fieldErrors.inspectionDate = 'Inspection date is required.';
+      fieldErrors.inspectionDate = translate('Inspection date is required.');
     } else if (inspectionDate > todayIso()) {
-      fieldErrors.inspectionDate = 'Inspection date cannot be in the future.';
+      fieldErrors.inspectionDate = translate('Inspection date cannot be in the future.');
     }
 
     if (Object.keys(fieldErrors).length > 0) {
@@ -192,7 +201,11 @@ const createQualityInspection: Route = {
       return {
         status: 409,
         body: {
-          message: `Product ${String(input.productCode)} already has an inspection (${duplicate.result}) registered on ${String(inspectionDate)}.`,
+          message: translate('Product {product} already has an inspection ({result}) registered on {date}.', {
+            product: input.productCode as string,
+            result: duplicate.result,
+            date: inspectionDate as string,
+          }),
         },
       };
     }

@@ -1,23 +1,24 @@
 import { z } from 'zod';
 import { getJson } from '../../../lib/getJson';
-import { withClient } from '../../../lib/withClient';
+import { getText } from '../../../lib/texts';
+import { withSession } from '../../../lib/withSession';
 import { formListSchema, formSchema, type FormField, type FormSchema, type FormSummary } from '../schema/formSchema';
 import { toRequestBody } from '../schema/formValues';
 import { moveHiddenErrors, normalizeErrors, type FormErrors } from './normalizeErrors';
 
 export async function getFormList(): Promise<FormSummary[]> {
-  return formListSchema.parse(await getJson('/api/forms', 'Could not load the list of forms.'));
+  return formListSchema.parse(await getJson(withSession('/api/forms'), 'Could not load the list of forms.'));
 }
 
 export async function getForm(id: string): Promise<FormSchema> {
-  const form = formSchema.parse(await getJson(withClient(`/api/forms/${id}`), `Could not load form "${id}".`));
+  const form = formSchema.parse(await getJson(withSession(`/api/forms/${id}`), `Could not load form "${id}".`));
   return { ...form, fields: await Promise.all(form.fields.map(loadOptions)) };
 }
 
 // Returns the errors to show, or null when the form was saved.
 export async function submitForm(form: FormSchema, values: Record<string, string>): Promise<FormErrors | null> {
   try {
-    const response = await fetch(form.endpoint, {
+    const response = await fetch(withSession(form.endpoint), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(toRequestBody(form, values)),
@@ -30,7 +31,7 @@ export async function submitForm(form: FormSchema, values: Record<string, string
     return moveHiddenErrors(normalizeErrors(await response.json()), visibleFields);
   } catch {
     // The request never got an answer, or the answer was not JSON.
-    return { fieldErrors: {}, formError: 'Could not reach the server. Please try again.' };
+    return { fieldErrors: {}, formError: getText('serverNotReached') };
   }
 }
 

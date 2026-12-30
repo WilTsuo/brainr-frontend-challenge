@@ -8,6 +8,12 @@ Todas as datas usam o formato `YYYY-MM-DD`. "Hoje" é a data local do browser.
 
 ---
 
+## Língua
+
+Todos os endpoints de formulários, incluindo os `POST`, aceitam `lang` (opcional) na query: `en`, por defeito, ou `pt`. O backend responde com os títulos, as labels, as opções e os erros nessa língua. Um texto sem tradução vem em inglês. Os valores, como `APPROVED`, nunca são traduzidos.
+
+---
+
 ## `GET /api/products`
 
 Lista de produtos.

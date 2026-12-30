@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getText } from '../../lib/texts';
 import { getForm } from './api/formApi';
 import { FormRenderer } from './FormRenderer';
 import type { FormSchema } from './schema/formSchema';
@@ -28,7 +29,7 @@ export function FormScreen({ formId }: FormScreenProps) {
   }, [formId]);
 
   if (hasFailed) {
-    return <p role="alert">This form could not be loaded. Please try again later.</p>;
+    return <p role="alert">{getText('formNotLoaded')}</p>;
   }
   if (form === null) {
     return <FormSkeleton />;

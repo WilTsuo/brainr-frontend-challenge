@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { getFormList } from '../features/dynamic-form/api/formApi';
 import { FormScreen } from '../features/dynamic-form/FormScreen';
 import type { FormSummary } from '../features/dynamic-form/schema/formSchema';
+import { getText } from '../lib/texts';
 import { getTheme, type Theme } from './theme';
 import './App.scss';
 
@@ -59,7 +60,7 @@ export function App() {
       </nav>
 
       <main className="content">
-        {hasFailed && <p role="alert">The forms could not be loaded. Please try again later.</p>}
+        {hasFailed && <p role="alert">{getText('formsNotLoaded')}</p>}
         {activeId && <FormScreen key={activeId} formId={activeId} />}
       </main>
     </div>

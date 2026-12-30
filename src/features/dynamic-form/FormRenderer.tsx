@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { getText } from '../../lib/texts';
 import { fieldRegistry } from './fields/fieldRegistry';
 import type { FormSchema } from './schema/formSchema';
 import { useSchemaForm } from './state/useSchemaForm';
@@ -40,7 +41,7 @@ export function FormRenderer({ form }: FormRendererProps) {
       })}
 
       <button type="submit" disabled={isDisabled}>
-        {isSaving ? 'Saving…' : 'Save'}
+        {getText(isSaving ? 'saving' : 'save')}
       </button>
 
       {state.formError && (
@@ -50,7 +51,7 @@ export function FormRenderer({ form }: FormRendererProps) {
       )}
       {state.status === 'saved' && (
         <p className="form-message form-message-success" role="status">
-          Saved
+          {getText('saved')}
         </p>
       )}
     </form>

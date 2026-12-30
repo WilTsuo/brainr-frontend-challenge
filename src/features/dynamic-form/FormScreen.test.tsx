@@ -22,6 +22,18 @@ describe('FormScreen', () => {
     expect(await screen.findByRole('option', { name: 'Product C' })).toBeInTheDocument();
   });
 
+  it('shows labels, buttons and errors in Portuguese', async () => {
+    window.history.replaceState(null, '', '/?lang=pt');
+    render(<FormScreen formId="production-order" />);
+
+    const quantity = await screen.findByLabelText('Quantidade');
+    await userEvent.clear(quantity);
+    await userEvent.type(quantity, '-5');
+    await userEvent.click(screen.getByRole('button', { name: 'Gravar' }));
+
+    expect(await screen.findByText('A quantidade tem de ser um número inteiro positivo.')).toBeInTheDocument();
+  });
+
   it('explains when the form cannot be loaded', async () => {
     render(<FormScreen formId="non-existent-form" />);
 
