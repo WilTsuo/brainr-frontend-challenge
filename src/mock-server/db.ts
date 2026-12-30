@@ -43,6 +43,7 @@ export interface Db {
   productionOrders: ProductionOrderRecord[];
   qualityInspections: QualityInspectionRecord[];
   birdReceptions: BatchStepRecord[];
+  cuttings: BatchStepRecord[];
   dispatches: BatchStepRecord[];
 }
 
@@ -56,6 +57,7 @@ function seed(): Db {
     productionOrders: [],
     qualityInspections: [],
     birdReceptions: [],
+    cuttings: [],
     dispatches: [],
   };
 }

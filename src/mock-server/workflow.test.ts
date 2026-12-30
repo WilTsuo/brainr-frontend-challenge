@@ -75,6 +75,20 @@ describe('batch workflow', () => {
   });
 });
 
+describe('cutting', () => {
+  it('tells the yield, and rejects parts that weigh more than what entered', async () => {
+    const cutting = { batchNumber: 'L-104', shift: 'NIGHT', inputWeight: 1000 };
+    const parts = { breastWeight: 300, thighWeight: 250, wingWeight: 100, filletWeight: 50.5 };
+
+    const saved = await post('/api/cuttings', { ...cutting, ...parts });
+    expect(saved.body.message).toBe('Yield of batch L-104: 70%.');
+
+    const tooHeavy = await post('/api/cuttings', { ...cutting, ...parts, breastWeight: 900 });
+    expect(tooHeavy.status).toBe(409);
+    expect(tooHeavy.body.errors[0]).toMatchObject({ field: null, code: 'YIELD_TOO_HIGH' });
+  });
+});
+
 describe('weight of a batch', () => {
   it('adds up the weight that leaves and never lets out more than what came in', async () => {
     await post('/api/production-orders', order);

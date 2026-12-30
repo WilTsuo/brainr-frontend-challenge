@@ -174,6 +174,33 @@ const birdReceptionForm: FormDefinition = {
   ],
 };
 
+const cuttingForm: FormDefinition = {
+  schemaVersion: 1,
+  id: 'cutting',
+  title: 'Cutting and Deboning',
+  endpoint: '/api/cuttings',
+  fields: [
+    { ...batchNumberField, size: 'small' },
+    {
+      name: 'shift',
+      type: 'select',
+      label: 'Shift',
+      required: true,
+      size: 'small',
+      options: [
+        { value: 'MORNING', label: 'Morning' },
+        { value: 'AFTERNOON', label: 'Afternoon' },
+        { value: 'NIGHT', label: 'Night' },
+      ],
+    },
+    { name: 'inputWeight', type: 'number', label: 'Weight that enters the line (kg)', required: true },
+    { name: 'breastWeight', type: 'number', label: 'Breast (kg)', required: true, section: 'Parts', size: 'small' },
+    { name: 'thighWeight', type: 'number', label: 'Thigh (kg)', required: true, section: 'Parts', size: 'small' },
+    { name: 'wingWeight', type: 'number', label: 'Wing (kg)', required: true, section: 'Parts', size: 'small' },
+    { name: 'filletWeight', type: 'number', label: 'Fillet (kg)', required: true, section: 'Parts', size: 'small' },
+  ],
+};
+
 const dispatchForm: FormDefinition = {
   schemaVersion: 1,
   id: 'dispatch',
@@ -198,11 +225,18 @@ const dispatchForm: FormDefinition = {
 };
 
 // In the order of the work, which is also the order of the navigation.
-export const forms: FormDefinition[] = [productionOrderForm, birdReceptionForm, qualityInspectionForm, dispatchForm];
+export const forms: FormDefinition[] = [
+  productionOrderForm,
+  birdReceptionForm,
+  cuttingForm,
+  qualityInspectionForm,
+  dispatchForm,
+];
 
 // Forms that only some customers have. The others are for everyone.
 const formClients: Record<string, string[]> = {
   'bird-reception': ['lusiaves', 'campoaves'],
+  cutting: ['lusiaves'],
   dispatch: ['lusiaves', 'campoaves'],
 };
 

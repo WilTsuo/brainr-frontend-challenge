@@ -42,10 +42,12 @@ export function getDispatchedWeight(batchNumber: unknown): number {
 
 const isFilled = (value: unknown) => typeof value === 'string' && value.trim() !== '';
 const isPositive = (value: unknown) => typeof value === 'number' && value > 0;
+const isZeroOrMore = (value: unknown) => typeof value === 'number' && value >= 0;
 const isPositiveInteger = (value: unknown) => isPositive(value) && Number.isInteger(value);
 const isPastDate = (value: unknown) => typeof value === 'string' && ISO_DATE.test(value) && value <= todayIso();
 
 const REQUIRED = 'This field is required.';
+const NEGATIVE = 'This must be zero or more.';
 const NOT_POSITIVE = 'This must be a positive number.';
 const NOT_POSITIVE_INTEGER = 'This must be a positive whole number.';
 const FUTURE_DATE = 'This date is required and cannot be in the future.';
@@ -114,6 +116,50 @@ const createBirdReception: Route = {
 };
 
 // ---------------------------------------------------------------------------
+// POST /api/cuttings
+// ---------------------------------------------------------------------------
+const PARTS = ['breastWeight', 'thighWeight', 'wingWeight', 'filletWeight'];
+
+const createCutting: Route = {
+  method: 'POST',
+  path: '/api/cuttings',
+  handle: ({ body, query }) => {
+    const translate = getTranslate(query.get('lang'));
+    const input = asRecord(body);
+    const batchNumber = input.batchNumber as string;
+
+    const errors = getErrors(
+      [
+        ['batchNumber', isBatchReceived(batchNumber), 'BATCH_NOT_RECEIVED', 'This batch has not been received yet.'],
+        ['shift', isFilled(input.shift), 'REQUIRED', REQUIRED],
+        ['inputWeight', isPositive(input.inputWeight), 'INVALID_WEIGHT', NOT_POSITIVE],
+        ...PARTS.map((part): Check => [part, isZeroOrMore(input[part]), 'INVALID_WEIGHT', NEGATIVE]),
+      ],
+      translate,
+    );
+    if (errors.length > 0) return { status: 422, body: { errors } };
+
+    const inputWeight = input.inputWeight as number;
+    const parts = round(PARTS.reduce((total, part) => total + Number(input[part]), 0));
+    if (parts > inputWeight) {
+      return getConflict(
+        'YIELD_TOO_HIGH',
+        translate('The parts weigh {parts} kg, but only {total} kg entered the line.', { parts, total: inputWeight }),
+      );
+    }
+
+    const record = { id: nextId('CT'), batchNumber, data: input, createdAt: new Date().toISOString() };
+    getDb().cuttings.push(record);
+
+    const message = translate('Yield of batch {batch}: {percentage}%.', {
+      batch: batchNumber,
+      percentage: Math.round((parts / inputWeight) * 100),
+    });
+    return { status: 201, body: { ...record, message } };
+  },
+};
+
+// ---------------------------------------------------------------------------
 // POST /api/dispatches
 // ---------------------------------------------------------------------------
 const createDispatch: Route = {
@@ -172,4 +218,4 @@ const createDispatch: Route = {
   },
 };
 
-export const workflowRoutes: Route[] = [createBirdReception, createDispatch];
+export const workflowRoutes: Route[] = [createBirdReception, createCutting, createDispatch];

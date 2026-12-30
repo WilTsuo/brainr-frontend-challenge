@@ -267,6 +267,29 @@ Regista a chegada de um lote de aves vivas.
 
 ---
 
+## `POST /api/cuttings`
+
+Regista o peso de cada parte no corte de um lote, em quilos. Só existe para a Lusiaves, e não é obrigatório para expedir.
+
+**Pedido**
+```json
+{
+  "batchNumber": "L-001",
+  "shift": "NIGHT",
+  "inputWeight": 1000,
+  "breastWeight": 300,
+  "thighWeight": 250,
+  "wingWeight": 100,
+  "filletWeight": 50
+}
+```
+
+**201 Created**: `id`, `batchNumber`, `createdAt`, o pedido em `data`, e `message` com o rendimento.
+
+**422** e **409**: no formato de `POST /api/production-orders`. Códigos: `BATCH_NOT_RECEIVED`, `REQUIRED`, `INVALID_WEIGHT`, `YIELD_TOO_HIGH` (as partes pesam mais do que entrou).
+
+---
+
 ## `POST /api/dispatches`
 
 Regista a saída de um lote.

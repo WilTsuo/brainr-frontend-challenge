@@ -24,7 +24,18 @@ describe('access of each customer', () => {
     expect((await fetch('/api/forms/dispatch')).status).toBe(404);
 
     await signIn('lusiaves');
-    expect(await getFormIds()).toEqual(['production-order', 'bird-reception', 'quality-inspection', 'dispatch']);
+    expect(await getFormIds()).toEqual([
+      'production-order',
+      'bird-reception',
+      'cutting',
+      'quality-inspection',
+      'dispatch',
+    ]);
+
+    await signIn('campoaves');
+    expect(await getFormIds()).not.toContain('cutting');
+    expect((await fetch('/api/forms/cutting')).status).toBe(404);
+    expect((await post('/api/cuttings', {})).status).toBe(403);
   });
 
   it('ignores a customer sent in the URL', async () => {

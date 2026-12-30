@@ -15,6 +15,16 @@ const portuguese: Record<string, string> = {
 
   'Live Bird Reception': 'Receção de Aves Vivas',
   Dispatch: 'Expedição',
+  'Cutting and Deboning': 'Corte e Desossa',
+  Shift: 'Turno',
+  Morning: 'Manhã',
+  Afternoon: 'Tarde',
+  Night: 'Noite',
+  'Weight that enters the line (kg)': 'Peso que entra na linha (kg)',
+  'Breast (kg)': 'Peito (kg)',
+  'Thigh (kg)': 'Coxa (kg)',
+  'Wing (kg)': 'Asa (kg)',
+  'Fillet (kg)': 'Filete (kg)',
   'Truck plate': 'Matrícula do camião',
   'Bird type': 'Tipo de ave',
   'Young chicken': 'Franguito',
@@ -44,6 +54,7 @@ const portuguese: Record<string, string> = {
 
   // Sections
   Transport: 'Transporte',
+  Parts: 'Partes',
   Birds: 'Aves',
   Order: 'Encomenda',
   Load: 'Carga',
@@ -71,6 +82,9 @@ const portuguese: Record<string, string> = {
   'This date is required and cannot be in the future.': 'Esta data é obrigatória e não pode ser posterior a hoje.',
   'Choose the bird type of the production order of this batch.':
     'Escolha o tipo de ave da ordem de produção deste lote.',
+  'This must be zero or more.': 'Tem de ser zero ou mais.',
+  'The parts weigh {parts} kg, but only {total} kg entered the line.':
+    'As partes pesam {parts} kg, mas só entraram {total} kg na linha.',
   'This batch already exists.': 'Este lote já existe.',
   'There is no production order for this batch.': 'Não há nenhuma ordem de produção para este lote.',
   'This batch has not been received yet.': 'Este lote ainda não foi recebido.',
@@ -83,6 +97,7 @@ const portuguese: Record<string, string> = {
     'O lote {batch} entrou com {received} kg e já saíram {dispatched} kg. {weight} kg é demasiado.',
 
   // Messages after saving
+  'Yield of batch {batch}: {percentage}%.': 'Rendimento do lote {batch}: {percentage}%.',
   'Batch {batch}: {received} kg came in.': 'Lote {batch}: entraram {received} kg.',
   'Batch {batch}: {received} kg came in, {dispatched} kg went out ({percentage}%).':
     'Lote {batch}: entraram {received} kg, saíram {dispatched} kg ({percentage}%).',
