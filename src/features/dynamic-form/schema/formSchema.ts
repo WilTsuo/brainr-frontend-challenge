@@ -55,3 +55,12 @@ export type FormField = FormSchema['fields'][number];
 
 export const formListSchema = z.array(formSchema.pick({ id: true, title: true }));
 export type FormSummary = z.infer<typeof formListSchema>[number];
+
+// Keeps the form as it is and only takes the options of the other one, which are data and change often.
+export function withNewOptions(form: FormSchema, newForm: FormSchema): FormSchema {
+  const fields = form.fields.map((field) => {
+    const newField = newForm.fields.find(({ name }) => name === field.name);
+    return 'options' in field && newField && 'options' in newField ? { ...field, options: newField.options } : field;
+  });
+  return { ...form, fields };
+}

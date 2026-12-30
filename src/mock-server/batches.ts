@@ -16,6 +16,14 @@ const STAGES = [
   { id: 'DISPATCHED', label: 'Dispatched', progress: 4 },
 ];
 
+// The newest first.
+function getBatchNumbers(): string[] {
+  return getDb()
+    .productionOrders.map(({ customFields }) => customFields.batchNumber)
+    .filter((batchNumber): batchNumber is string => typeof batchNumber === 'string')
+    .reverse();
+}
+
 type StageId = 'ORDERED' | 'RECEIVED' | 'REJECTED' | 'APPROVED' | 'DISPATCHED';
 
 function getStageId(batchNumber: unknown): StageId {
@@ -62,18 +70,13 @@ export const listBatches: Route = {
       return { status: 403, body: { message: 'This customer does not follow batches.' } };
     }
     const translate = getTranslate(query.get('lang'));
-    const batches = getDb()
-      .productionOrders.map(({ customFields }) => customFields.batchNumber)
-      .filter((batchNumber): batchNumber is string => typeof batchNumber === 'string')
-      .map((batchNumber) => ({
-        batchNumber,
-        stageId: getStageId(batchNumber),
-        receivedWeight: getReceivedWeight(batchNumber),
-        dispatchedWeight: getDispatchedWeight(batchNumber),
-        steps: getSteps(batchNumber, translate),
-      }))
-      // The newest first.
-      .reverse();
+    const batches = getBatchNumbers().map((batchNumber) => ({
+      batchNumber,
+      stageId: getStageId(batchNumber),
+      receivedWeight: getReceivedWeight(batchNumber),
+      dispatchedWeight: getDispatchedWeight(batchNumber),
+      steps: getSteps(batchNumber, translate),
+    }));
 
     const stages = STAGES.map((stage) => ({
       ...stage,
@@ -81,5 +84,32 @@ export const listBatches: Route = {
       count: batches.filter(({ stageId }) => stageId === stage.id).length,
     }));
     return { status: 200, body: { stages, batches } };
+  },
+};
+
+const isFullyDispatched = (batchNumber: string) => getDispatchedWeight(batchNumber) >= getReceivedWeight(batchNumber);
+
+// Which batches are ready for each step. The step checks it again when it is saved.
+const READY_FOR: Record<string, (batchNumber: string) => boolean> = {
+  reception: (batchNumber) => !isBatchReceived(batchNumber),
+  cutting: (batchNumber) => isBatchReceived(batchNumber) && !isFullyDispatched(batchNumber),
+  inspection: (batchNumber) => isBatchReceived(batchNumber) && !isBatchApproved(batchNumber),
+  dispatch: (batchNumber) => isBatchApproved(batchNumber) && !isFullyDispatched(batchNumber),
+};
+
+export const listBatchOptions: Route = {
+  method: 'GET',
+  path: '/api/batch-options',
+  handle: ({ query }) => {
+    const isReady = READY_FOR[query.get('step') ?? ''];
+    if (!isReady) return { status: 400, body: { message: 'Unknown step.' } };
+
+    const options = getBatchNumbers()
+      .filter(isReady)
+      .map((batchNumber) => {
+        const remaining = getReceivedWeight(batchNumber) - getDispatchedWeight(batchNumber);
+        return { batchNumber, label: remaining > 0 ? `${batchNumber} (${remaining} kg)` : batchNumber };
+      });
+    return { status: 200, body: options };
   },
 };

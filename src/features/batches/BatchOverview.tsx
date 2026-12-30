@@ -65,7 +65,12 @@ export function BatchOverview() {
                     </th>
                     <td>
                       {stage?.label ?? stageId}
-                      <progress value={stage?.progress ?? 0} max={LAST_STEP} aria-label={getText('stage')} />
+                      <progress
+                        className={stageId === 'REJECTED' ? 'batch-rejected' : undefined}
+                        value={stage?.progress ?? 0}
+                        max={LAST_STEP}
+                        aria-label={getText('stage')}
+                      />
                     </td>
                     <td>{formatWeight(receivedWeight)}</td>
                     <td>{formatWeight(dispatchedWeight)}</td>

@@ -52,6 +52,10 @@
     margin-top: var(--spacing-tiny);
     accent-color: var(--semantic-positive-main);
   }
+
+  .batch-rejected {
+    accent-color: var(--semantic-negative-main);
+  }
 }
 
 .batch-toggle {

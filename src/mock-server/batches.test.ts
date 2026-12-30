@@ -33,6 +33,19 @@ describe('GET /api/batches', () => {
     ]);
   });
 
+  it.each([
+    ['reception', ['L-105']],
+    ['cutting', ['L-104 (12480 kg)', 'L-103 (4200 kg)', 'L-102 (6600 kg)', 'L-101 (2800 kg)']],
+    ['inspection', ['L-104 (12480 kg)', 'L-103 (4200 kg)']],
+    ['dispatch', ['L-102 (6600 kg)', 'L-101 (2800 kg)']],
+  ])('offers only the batches that are ready for %s', async (step, labels) => {
+    startSession('lusiaves');
+
+    const options: { label: string }[] = await (await fetch(`/api/batch-options?step=${step}`)).json();
+
+    expect(options.map(({ label }) => label)).toEqual(labels);
+  });
+
   it('is only for the customers that follow batches', async () => {
     expect((await fetch('/api/batches')).status).toBe(403);
   });

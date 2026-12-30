@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getText } from '../../lib/texts';
 import { getForm } from './api/formApi';
 import { FormRenderer } from './FormRenderer';
-import type { FormSchema } from './schema/formSchema';
+import { withNewOptions, type FormSchema } from './schema/formSchema';
 import { FormSkeleton } from './FormSkeleton';
 
 export type FormCache = Map<string, FormSchema>;
@@ -23,8 +23,9 @@ export function FormScreen({ formId, cache }: FormScreenProps) {
     getForm(formId)
       .then((loadedForm) => {
         // A newer definition is kept for the next time, so the form never changes while someone fills it in.
+        // Only the options are updated, because a batch or a product may have just been created.
         cache?.set(formId, loadedForm);
-        if (isCurrent) setForm((shownForm) => shownForm ?? loadedForm);
+        if (isCurrent) setForm((shownForm) => (shownForm ? withNewOptions(shownForm, loadedForm) : loadedForm));
       })
       .catch(() => {
         if (isCurrent) setHasFailed(true);

@@ -32,7 +32,7 @@ describe('FormScreen', () => {
     await fetch('/api/production-orders', { method: 'POST', body: JSON.stringify(order) });
     render(<FormScreen formId="bird-reception" />);
 
-    await userEvent.type(await screen.findByLabelText('Batch number'), 'L-001');
+    await userEvent.type(await screen.findByLabelText('Batch number'), 'L-001{Enter}');
     await userEvent.type(screen.getByLabelText('Truck plate'), 'AA-00-BB');
     await userEvent.type(screen.getByLabelText('Origin farm'), 'north{Enter}');
     await userEvent.click(screen.getByLabelText('Transport documents checked'));
@@ -52,6 +52,15 @@ describe('FormScreen', () => {
     expect(screen.getByRole('heading', { name: 'Old title' })).toBeInTheDocument();
     await waitFor(() => expect(cache.get('production-order')?.title).toBe('Production Order'));
     expect(screen.getByRole('heading', { name: 'Old title' })).toBeInTheDocument();
+  });
+
+  it('updates the options of a cached form, so new records can be chosen', async () => {
+    const form = await getForm('production-order');
+    const fields = form.fields.map((field) => ('options' in field ? { ...field, options: [] } : field));
+    render(<FormScreen formId="production-order" cache={new Map([['production-order', { ...form, fields }]])} />);
+
+    expect(screen.queryByRole('option', { name: 'Product C' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('option', { name: 'Product C' })).toBeInTheDocument();
   });
 
   it('shows labels, buttons and errors in Portuguese', async () => {

@@ -106,6 +106,15 @@ const batchNumberField: FieldDefinition = {
   required: true,
 };
 
+// After the order the batch already exists, so it is chosen from the ones that are ready for that step.
+function getExistingBatchField(step: 'reception' | 'cutting' | 'inspection' | 'dispatch'): FieldDefinition {
+  return {
+    ...batchNumberField,
+    type: 'search-select',
+    optionsSource: { url: `/api/batch-options?step=${step}`, valueKey: 'batchNumber', labelKey: 'label' },
+  };
+}
+
 // The order and the reception share this list, so a batch keeps the same bird type from the start.
 const birdTypeField: FieldDefinition = {
   name: 'birdType',
@@ -128,7 +137,7 @@ const birdReceptionForm: FormDefinition = {
   title: 'Live Bird Reception',
   endpoint: '/api/bird-receptions',
   fields: [
-    batchNumberField,
+    getExistingBatchField('reception'),
     { name: 'truckPlate', type: 'text', label: 'Truck plate', required: true, section: 'Transport', size: 'small' },
     {
       name: 'arrivalDate',
@@ -180,7 +189,7 @@ const cuttingForm: FormDefinition = {
   title: 'Cutting and Deboning',
   endpoint: '/api/cuttings',
   fields: [
-    { ...batchNumberField, size: 'small' },
+    { ...getExistingBatchField('cutting'), size: 'small' },
     {
       name: 'shift',
       type: 'select',
@@ -207,7 +216,7 @@ const dispatchForm: FormDefinition = {
   title: 'Dispatch',
   endpoint: '/api/dispatches',
   fields: [
-    { ...batchNumberField, section: 'Order', size: 'small' },
+    { ...getExistingBatchField('dispatch'), section: 'Order', size: 'small' },
     { name: 'customerOrder', type: 'text', label: 'Customer order', required: true, section: 'Order', size: 'small' },
     { name: 'palletCount', type: 'number', label: 'Number of pallets', required: true, section: 'Load', size: 'small' },
     { name: 'netWeight', type: 'number', label: 'Net weight (kg)', required: true, section: 'Load', size: 'small' },
@@ -246,7 +255,7 @@ const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
   lusiaves: {
     'production-order': [{ ...batchNumberField, section: 'Traceability' }],
     'quality-inspection': [
-      { ...batchNumberField, section: 'Traceability', size: 'small' },
+      { ...getExistingBatchField('inspection'), section: 'Traceability', size: 'small' },
       {
         name: 'coreTemperature',
         type: 'number',
@@ -270,7 +279,7 @@ const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
       { ...birdTypeField, section: 'Traceability', size: 'small' },
     ],
     'quality-inspection': [
-      { ...batchNumberField, section: 'Traceability', size: 'small' },
+      { ...getExistingBatchField('inspection'), section: 'Traceability', size: 'small' },
       {
         name: 'daysOutdoors',
         type: 'number',

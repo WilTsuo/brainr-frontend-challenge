@@ -252,6 +252,22 @@ O estado de cada lote do cliente, do mais recente para o mais antigo. **403** se
 
 ---
 
+## `GET /api/batch-options`
+
+Os lotes que estão prontos para um passo, para os campos `search-select`.
+
+**Query**
+- `step`: `reception`, `cutting`, `inspection` ou `dispatch`. **400** se for outro.
+
+**200**
+```json
+[{ "batchNumber": "L-102", "label": "L-102 (6600 kg)" }]
+```
+
+O peso é o que ainda está na fábrica. É só uma ajuda: cada passo volta a verificar o lote ao gravar.
+
+---
+
 ## `POST /api/bird-receptions`
 
 Regista a chegada de um lote de aves vivas.
