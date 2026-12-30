@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { formatDate, toIsoDate } from '../../lib/date';
 import { FormRenderer } from './FormRenderer';
 import { formSchema } from './schema/formSchema';
 
@@ -27,6 +28,22 @@ describe('FormRenderer', () => {
 
     expect(await screen.findByText('Result must be APPROVED or REJECTED.')).toBeInTheDocument();
     expect(result).toHaveValue('MAYBE');
+  });
+
+  it('shows what was saved, and hides it when something changes', async () => {
+    render(<FormRenderer form={formSchema.parse(inspection)} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved');
+    expect(screen.getAllByRole('definition').map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/^QI-\d+$/),
+      'PRD-B',
+      'APPROVED',
+      formatDate(toIsoDate(new Date())),
+    ]);
+
+    await userEvent.type(screen.getByLabelText('Result'), 'X');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('shows a conflict as a form error', async () => {

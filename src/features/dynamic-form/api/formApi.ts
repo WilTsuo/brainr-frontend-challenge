@@ -15,12 +15,13 @@ export async function getForm(id: string): Promise<FormSchema> {
   return { ...form, fields: await Promise.all(form.fields.map(loadOptions)) };
 }
 
-// The backend can explain what was saved. Not every endpoint does.
-const savedBody = z.object({ message: z.string() });
+// What the backend says about the saved record. Both are optional, because not every endpoint sends them.
+const savedRecord = z.object({ id: z.string().optional(), message: z.string().optional() });
+export type SavedRecord = z.infer<typeof savedRecord>;
 
 export interface SubmitResult {
   errors?: FormErrors;
-  message?: string;
+  saved?: SavedRecord;
 }
 
 // The form was saved when there are no errors.
@@ -35,7 +36,7 @@ export async function submitForm(form: FormSchema, values: Record<string, string
     const body: unknown = await response.json().catch(() => null);
 
     if (response.ok) {
-      return { message: savedBody.safeParse(body).data?.message };
+      return { saved: savedRecord.safeParse(body).data };
     }
     const visibleFields = form.fields.filter((field) => field.type !== 'unsupported').map((field) => field.name);
     return { errors: moveHiddenErrors(normalizeErrors(body), visibleFields) };

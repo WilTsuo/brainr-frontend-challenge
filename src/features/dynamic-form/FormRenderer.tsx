@@ -2,6 +2,7 @@ import type { FormEvent } from 'react';
 import { getText } from '../../lib/texts';
 import { fieldRegistry } from './fields/fieldRegistry';
 import type { FormSchema } from './schema/formSchema';
+import { SavedSummary } from './SavedSummary';
 import { getSections } from './schema/formSections';
 import { useSchemaForm } from './state/useSchemaForm';
 import './FormRenderer.scss';
@@ -56,11 +57,7 @@ export function FormRenderer({ form }: FormRendererProps) {
           {state.formError}
         </p>
       )}
-      {state.status === 'saved' && (
-        <p className="form-message form-message-success" role="status">
-          {state.savedMessage ?? getText('saved')}
-        </p>
-      )}
+      {state.status === 'saved' && <SavedSummary form={form} values={state.values} saved={state.saved} />}
     </form>
   );
 }

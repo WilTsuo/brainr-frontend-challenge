@@ -18,11 +18,11 @@ export function useSchemaForm(form: FormSchema) {
 
   async function submit() {
     dispatch({ type: 'submit' });
-    const { errors, message } = await submitForm(form, state.values);
+    const { errors, saved } = await submitForm(form, state.values);
     if (errors) {
       dispatch({ type: 'failure', errors });
     } else {
-      dispatch({ type: 'success', message });
+      dispatch({ type: 'success', saved });
     }
   }
 

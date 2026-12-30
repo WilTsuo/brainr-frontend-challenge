@@ -1,4 +1,5 @@
-import { toIsoDate } from '../../../lib/date';
+import { formatDate, toIsoDate } from '../../../lib/date';
+import { getText } from '../../../lib/texts';
 import type { FormField, FormSchema } from './formSchema';
 
 type RequestBody = Record<string, string | number | boolean>;
@@ -32,4 +33,19 @@ function getInitialValue(field: FormField): string {
     return toIsoDate(new Date());
   }
   return field.defaultValue ?? '';
+}
+
+// The value as a person reads it: the text of the option instead of its code, and dates as dd/mm/yyyy.
+export function getDisplayValue(field: FormField, value: string): string {
+  switch (field.type) {
+    case 'select':
+    case 'search-select':
+      return field.options?.find((option) => option.value === value)?.label ?? value;
+    case 'date':
+      return formatDate(value);
+    case 'checkbox':
+      return getText(value === 'true' ? 'yes' : 'no');
+    default:
+      return value;
+  }
 }

@@ -70,17 +70,6 @@
   border-radius: var(--corner-radius-soft);
 }
 
-.form-message-success {
-  background: var(--semantic-positive-light);
-  border-color: var(--semantic-positive-main);
-
-  &::before {
-    content: '✓ ' / '';
-    color: var(--semantic-positive-main);
-    font-weight: 700;
-  }
-}
-
 .form-message-error {
   background: var(--semantic-negative-light);
   border-color: var(--semantic-negative-main);
