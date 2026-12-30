@@ -6,9 +6,11 @@
 // inconsistency of the backend and is not expected to change soon.
 
 import { db, nextId, todayIso, type InspectionResult } from './db';
-import { forms, getFormForClient } from './forms';
+import { forms, getFormsForClient } from './forms';
 import { getThemeForClient } from './themes';
 import { getTranslate, translateForm } from './translations';
+import { asRecord, ISO_DATE } from './validation';
+import { isBatchOrdered, isBatchReceived, workflowRoutes } from './workflow';
 
 export interface MockResponse {
   status: number;
@@ -26,12 +28,6 @@ export interface Route {
   method: string;
   path: string;
   handle: (request: MockRequest) => MockResponse;
-}
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
 }
 
 // Keeps the fields this endpoint does not know, such as the ones only some customers have.
@@ -62,17 +58,18 @@ const listForms: Route = {
   path: '/api/forms',
   handle: ({ query }) => {
     const translate = getTranslate(query.get('lang'));
-    return { status: 200, body: forms.map(({ id, title }) => ({ id, title: translate(title) })) };
+    return { status: 200, body: getFormsForClient(query.get('client')).map(({ id, title }) => ({ id, title: translate(title) })) };
   },
 };
 
-const formRoutes: Route[] = forms.map((form) => ({
+const formRoutes: Route[] = forms.map(({ id }) => ({
   method: 'GET',
-  path: `/api/forms/${form.id}`,
-  handle: ({ query }) => ({
-    status: 200,
-    body: translateForm(getFormForClient(form, query.get('client')), getTranslate(query.get('lang'))),
-  }),
+  path: `/api/forms/${id}`,
+  handle: ({ query }) => {
+    const form = getFormsForClient(query.get('client')).find((candidate) => candidate.id === id);
+    if (!form) return { status: 404, body: { message: 'This customer does not have this form.' } };
+    return { status: 200, body: translateForm(form, getTranslate(query.get('lang'))) };
+  },
 }));
 
 // ---------------------------------------------------------------------------
@@ -122,6 +119,10 @@ const createProductionOrder: Route = {
       errors.push({ field: 'productionDate', code: 'INVALID_DATE', message: translate('Production date is required.') });
     } else if (productionDate < todayIso()) {
       errors.push({ field: 'productionDate', code: 'DATE_IN_PAST', message: translate('Production date cannot be in the past.') });
+    }
+
+    if (input.batchNumber !== undefined && isBatchOrdered(input.batchNumber)) {
+      errors.push({ field: 'batchNumber', code: 'DUPLICATE_BATCH', message: translate('This batch already exists.') });
     }
 
     if (errors.length > 0) {
@@ -190,6 +191,10 @@ const createQualityInspection: Route = {
       fieldErrors.inspectionDate = translate('Inspection date cannot be in the future.');
     }
 
+    if (input.batchNumber !== undefined && !isBatchReceived(input.batchNumber)) {
+      fieldErrors.batchNumber = translate('This batch has not been received yet.');
+    }
+
     if (Object.keys(fieldErrors).length > 0) {
       return { status: 400, body: { message: 'Validation failed', fieldErrors } };
     }
@@ -223,4 +228,12 @@ const createQualityInspection: Route = {
   },
 };
 
-export const routes: Route[] = [listProducts, createProductionOrder, createQualityInspection, listForms, ...formRoutes, getTheme];
+export const routes: Route[] = [
+  listProducts,
+  listForms,
+  ...formRoutes,
+  getTheme,
+  createProductionOrder,
+  createQualityInspection,
+  ...workflowRoutes,
+];

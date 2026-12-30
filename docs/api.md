@@ -31,7 +31,10 @@ Lista de produtos.
 
 ## `GET /api/forms`
 
-Lista dos formulários disponíveis, usada na navegação.
+Lista dos formulários disponíveis, pela ordem do trabalho. É usada na navegação.
+
+**Query**
+- `client` (opcional): alguns formulários só existem para alguns clientes.
 
 **200**
 ```json
@@ -87,7 +90,7 @@ Definição de um formulário. O frontend usa-a para desenhar o ecrã.
 - `options` (opcional): opções fixas de um `select` ou `search-select`, no formato `{ "value", "label" }`.
 - `optionsSource` (opcional): opções de um `select` ou `search-select` que vêm de outro endpoint. `url` é o endereço, `valueKey` a propriedade com o valor a enviar e `labelKey` a propriedade com o texto a mostrar.
 
-**404**: não existe um formulário com esse `id`.
+**404**: não existe um formulário com esse `id`, ou o cliente não o tem.
 
 ---
 
@@ -155,7 +158,7 @@ Os campos que o endpoint não conhece, como os que só um cliente usa, são guar
 }
 ```
 
-Códigos de erro possíveis: `UNKNOWN_PRODUCT`, `INVALID_QUANTITY`, `MAX_CAPACITY`, `INVALID_DATE`, `DATE_IN_PAST`, `DUPLICATE_ORDER`.
+Códigos de erro possíveis: `UNKNOWN_PRODUCT`, `INVALID_QUANTITY`, `MAX_CAPACITY`, `INVALID_DATE`, `DATE_IN_PAST`, `DUPLICATE_BATCH`, `DUPLICATE_ORDER`.
 
 ---
 
@@ -193,6 +196,66 @@ Os campos que o endpoint não conhece, como os que só um cliente usa, são guar
 ```json
 { "message": "Product PRD-B already has an inspection (APPROVED) registered on 2026-12-11." }
 ```
+
+---
+
+## Fluxo de um lote
+
+O `batchNumber` liga quatro passos. O backend recusa um passo fora de ordem:
+
+| Passo | Endpoint | Só é aceite se |
+| --- | --- | --- |
+| 1. Ordem de produção | `POST /api/production-orders` | O lote ainda não existir |
+| 2. Receção de aves vivas | `POST /api/bird-receptions` | O lote tiver uma ordem |
+| 3. Inspeção de qualidade | `POST /api/quality-inspections` | O lote tiver sido recebido |
+| 4. Expedição | `POST /api/dispatches` | O lote tiver uma inspeção aprovada |
+
+Nos passos 1 e 3, a regra só se aplica quando o pedido traz um `batchNumber`.
+
+---
+
+## `POST /api/bird-receptions`
+
+Regista a chegada de um lote de aves vivas.
+
+**Pedido**
+```json
+{
+  "batchNumber": "L-001",
+  "truckPlate": "AA-00-BB",
+  "originFarm": "FARM-01",
+  "birdType": "ORGANIC",
+  "birdCount": 5000,
+  "averageWeight": 2.4,
+  "arrivalDate": "2026-12-11",
+  "areDocumentsChecked": true
+}
+```
+
+**201 Created**: `id`, `batchNumber`, `createdAt` e o pedido em `data`.
+
+**422** e **409**: no formato de `POST /api/production-orders`. Códigos: `UNKNOWN_BATCH`, `REQUIRED`, `INVALID_QUANTITY`, `INVALID_WEIGHT`, `INVALID_DATE`, `DOCUMENTS_NOT_CHECKED`, `DUPLICATE_RECEPTION`.
+
+---
+
+## `POST /api/dispatches`
+
+Regista a saída de um lote.
+
+**Pedido**
+```json
+{
+  "batchNumber": "L-001",
+  "customerOrder": "ORDER-1",
+  "truckPlate": "CC-11-DD",
+  "palletCount": 4,
+  "dispatchDate": "2026-12-11"
+}
+```
+
+**201 Created**: `id`, `batchNumber`, `createdAt` e o pedido em `data`.
+
+**422** e **409**: no formato de `POST /api/production-orders`. Códigos: `REQUIRED`, `INVALID_QUANTITY`, `INVALID_DATE`, `BATCH_NOT_APPROVED`, `DUPLICATE_DISPATCH`.
 
 ---
 

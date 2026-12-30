@@ -42,9 +42,9 @@ describe('FormScreen', () => {
 
   it('shows the extra fields of a customer', async () => {
     window.history.replaceState(null, '', '/?client=lusiaves');
-    render(<FormScreen formId="quality-inspection" />);
+    render(<FormScreen formId="production-order" />);
 
-    await userEvent.type(await screen.findByLabelText('Core temperature (°C)'), '3.5');
+    await userEvent.type(await screen.findByLabelText('Batch number'), 'L-001');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Saved')).toBeInTheDocument();

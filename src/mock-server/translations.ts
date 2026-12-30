@@ -13,6 +13,21 @@ const portuguese: Record<string, string> = {
   Rejected: 'Rejeitado',
   'Inspection date': 'Data de inspeção',
 
+  'Live Bird Reception': 'Receção de Aves Vivas',
+  Dispatch: 'Expedição',
+  'Truck plate': 'Matrícula do camião',
+  'Bird type': 'Tipo de ave',
+  Hen: 'Galinha',
+  Rooster: 'Galo',
+  Capon: 'Capão',
+  'Number of birds': 'Número de aves',
+  'Average live weight (kg)': 'Peso vivo médio (kg)',
+  'Arrival date': 'Data de chegada',
+  'Transport documents checked': 'Documentos de transporte verificados',
+  'Customer order': 'Encomenda do cliente',
+  'Number of pallets': 'Número de paletes',
+  'Dispatch date': 'Data de expedição',
+
   // Fields of each customer
   'Batch number': 'Número do lote',
   'Origin farm': 'Exploração de origem',
@@ -30,6 +45,19 @@ const portuguese: Record<string, string> = {
   'Days outdoors': 'Dias ao ar livre',
 
   // Errors
+  'This field is required.': 'Este campo é obrigatório.',
+  'This must be a positive number.': 'Tem de ser um número positivo.',
+  'This must be a positive whole number.': 'Tem de ser um número inteiro positivo.',
+  'This date is required and cannot be in the future.': 'Esta data é obrigatória e não pode ser posterior a hoje.',
+  'This batch already exists.': 'Este lote já existe.',
+  'There is no production order for this batch.': 'Não há nenhuma ordem de produção para este lote.',
+  'This batch has not been received yet.': 'Este lote ainda não foi recebido.',
+  'Check the transport documents before receiving the birds.':
+    'Verifique os documentos de transporte antes de receber as aves.',
+  'Batch {batch} was already received.': 'O lote {batch} já foi recebido.',
+  'Batch {batch} has no approved inspection, so it cannot leave the factory.':
+    'O lote {batch} não tem nenhuma inspeção aprovada, por isso não pode sair da fábrica.',
+  'Batch {batch} was already dispatched.': 'O lote {batch} já foi expedido.',
   'Unknown product.': 'Produto desconhecido.',
   'Quantity must be a positive whole number.': 'A quantidade tem de ser um número inteiro positivo.',
   'Quantity exceeds the plant capacity ({max}).': 'A quantidade excede a capacidade da fábrica ({max}).',

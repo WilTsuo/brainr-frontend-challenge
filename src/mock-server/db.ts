@@ -26,10 +26,19 @@ export interface QualityInspectionRecord {
   customFields: Record<string, unknown>;
 }
 
+export interface BatchStepRecord {
+  id: string;
+  batchNumber: string;
+  data: Record<string, unknown>;
+  createdAt: string; // ISO timestamp
+}
+
 interface Db {
   products: Product[];
   productionOrders: ProductionOrderRecord[];
   qualityInspections: QualityInspectionRecord[];
+  birdReceptions: BatchStepRecord[];
+  dispatches: BatchStepRecord[];
 }
 
 function seed(): Db {
@@ -41,6 +50,8 @@ function seed(): Db {
     ],
     productionOrders: [],
     qualityInspections: [],
+    birdReceptions: [],
+    dispatches: [],
   };
 }
 

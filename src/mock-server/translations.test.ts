@@ -7,7 +7,7 @@ async function getTexts(url: string): Promise<string[]> {
 }
 
 describe('translations', () => {
-  const forms = ['production-order', 'quality-inspection'];
+  const forms = ['production-order', 'bird-reception', 'quality-inspection', 'dispatch'];
   const clients = ['lusiaves', 'campoaves'];
 
   it.each(forms.flatMap((form) => clients.map((client) => [form, client])))(
