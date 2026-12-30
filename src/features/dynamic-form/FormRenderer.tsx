@@ -49,6 +49,8 @@ export function FormRenderer({ form }: FormRendererProps) {
         </fieldset>
       ))}
 
+      {form.fields.some((field) => field.required) && <p className="form-hint">{getText('requiredHint')}</p>}
+
       <button type="submit" disabled={isDisabled}>
         {getText(isSaving ? 'saving' : 'save')}
       </button>

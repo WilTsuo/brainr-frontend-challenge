@@ -6,6 +6,12 @@
   gap: var(--spacing-tiny);
 }
 
+// Only visual: screen readers already get this from the required attribute of the input.
+.label-required::after {
+  content: ' *' / '';
+  color: var(--semantic-negative-main);
+}
+
 .field-error {
   margin: 0;
   color: var(--semantic-negative-main);

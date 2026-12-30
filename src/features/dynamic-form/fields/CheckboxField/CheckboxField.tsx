@@ -17,7 +17,9 @@ export function CheckboxField(props: FieldProps) {
           checked={props.value === 'true'}
           onChange={(event) => props.onChange(String(event.target.checked))}
         />
-        <label htmlFor={layoutProps.inputId}>{layoutProps.label}</label>
+        <label htmlFor={layoutProps.inputId} className={layoutProps.isRequired ? 'label-required' : undefined}>
+          {layoutProps.label}
+        </label>
       </div>
       <FieldError id={layoutProps.errorId} message={layoutProps.error} />
     </div>

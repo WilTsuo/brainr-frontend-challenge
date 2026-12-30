@@ -74,6 +74,15 @@ describe('FormRenderer', () => {
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('Inspection date is required.');
   });
 
+  it('marks only the required fields', () => {
+    const [product, ...others] = inspection.fields;
+    render(<FormRenderer form={formSchema.parse({ ...inspection, fields: [{ ...product, required: true }, ...others] })} />);
+
+    expect(screen.getByText('Product')).toHaveClass('label-required');
+    expect(screen.getByText('Result')).not.toHaveClass('label-required');
+    expect(screen.getByText('* Required field')).toBeInTheDocument();
+  });
+
   it('blocks saving when a required field cannot be displayed', () => {
     const signature = { name: 'signature', type: 'signature', label: 'Signature', required: true };
     const form = formSchema.parse({ ...inspection, fields: [...inspection.fields, signature] });

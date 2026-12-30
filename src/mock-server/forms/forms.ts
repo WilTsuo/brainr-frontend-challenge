@@ -170,7 +170,7 @@ const birdReceptionForm: FormDefinition = {
       name: 'areDocumentsChecked',
       type: 'checkbox',
       label: 'Transport documents checked',
-      required: false,
+      required: true,
       section: 'Transport',
     },
     { ...birdTypeField, section: 'Birds' },
@@ -252,7 +252,7 @@ const formClients: Record<string, string[]> = {
   dispatch: ['lusiaves', 'campoaves'],
 };
 
-// Fields that only some customers need, by customer and form.
+// Fields that only some customers need, by customer and form. They come first, because the work starts from the batch.
 const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
   // Illustrative examples: these are not the real requirements of these companies.
   lusiaves: {
@@ -302,5 +302,5 @@ const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
 export function getFormsForClient(client: string | null): FormDefinition[] {
   return forms
     .filter(({ id }) => !formClients[id] || (client !== null && formClients[id].includes(client)))
-    .map((form) => ({ ...form, fields: [...form.fields, ...((client && extraFields[client]?.[form.id]) || [])] }));
+    .map((form) => ({ ...form, fields: [...((client && extraFields[client]?.[form.id]) || []), ...form.fields] }));
 }

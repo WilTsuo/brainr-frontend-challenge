@@ -7,7 +7,7 @@ export function useFieldInput({ field, value, error, isDisabled }: FieldProps) {
   const errorId = `${inputId}-error`;
 
   return {
-    layoutProps: { label: field.label, inputId, error, errorId },
+    layoutProps: { label: field.label, isRequired: field.required, inputId, error, errorId },
     inputProps: {
       id: inputId,
       value,
