@@ -103,7 +103,8 @@ function getFills(batchNumber: string, remaining: number): Record<string, string
   const { birdType, customerName } = order?.customFields ?? {};
   return {
     ...(order && { productCode: order.productCode }),
-    ...(typeof birdType === 'string' && { birdType }),
+    // Empty when the order does not have it, so the one of another batch does not stay in the form.
+    birdType: typeof birdType === 'string' ? birdType : '',
     ...(typeof customerName === 'string' && { customerName }),
     ...(remaining > 0 && { inputWeight: String(remaining), netWeight: String(remaining) }),
   };

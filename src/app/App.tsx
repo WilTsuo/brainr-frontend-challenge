@@ -35,5 +35,6 @@ export function App() {
 
   if (client === undefined) return null;
   if (client === null) return <StartPage clients={clients} hasFailed={hasFailed} onSignIn={handleSignIn} />;
-  return <Workspace client={client} onSignOut={handleSignOut} />;
+  // The key starts again for each customer, so nothing from the previous one stays.
+  return <Workspace key={client.id} client={client} onSignOut={handleSignOut} />;
 }

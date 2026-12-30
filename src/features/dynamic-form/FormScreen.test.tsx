@@ -68,6 +68,38 @@ describe('FormScreen', () => {
     expect(screen.getByLabelText('Truck plate')).toHaveValue('');
   });
 
+  it('updates the options after a save', async () => {
+    await signIn('lusiaves');
+    render(<FormScreen formId="dispatch" />);
+    const batch = await screen.findByLabelText('Batch number');
+    await userEvent.type(batch, 'L-102{Enter}');
+    await userEvent.clear(screen.getByLabelText('Net weight (kg)'));
+    await userEvent.type(screen.getByLabelText('Net weight (kg)'), '6000');
+    await userEvent.type(screen.getByLabelText('Number of pallets'), '1');
+    await userEvent.type(screen.getByLabelText('Truck plate'), 'AA-00-BB');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Close' }));
+    await userEvent.type(batch, 'L-102');
+
+    expect(await screen.findByRole('option', { name: 'L-102 (600 kg)' })).toBeInTheDocument();
+  });
+
+  it('does not keep the bird type of another batch', async () => {
+    await signIn('lusiaves');
+    const order = { productCode: 'PRD-A', quantity: 1, productionDate: toIsoDate(new Date()), batchNumber: 'L-001' };
+    await fetch('/api/production-orders', { method: 'POST', body: JSON.stringify(order) });
+    render(<FormScreen formId="bird-reception" />);
+    const batch = await screen.findByLabelText('Batch number');
+
+    await userEvent.type(batch, 'L-105{Enter}');
+    expect(screen.getByLabelText('Bird type')).toHaveValue('FREE_RANGE');
+    await userEvent.clear(batch);
+    await userEvent.type(batch, 'L-001{Enter}');
+
+    expect(screen.getByLabelText('Bird type')).toHaveValue('');
+  });
+
   it('shows labels, buttons and errors in Portuguese', async () => {
     window.history.replaceState(null, '', '/?lang=pt');
     render(<FormScreen formId="production-order" />);

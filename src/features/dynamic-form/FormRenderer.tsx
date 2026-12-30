@@ -10,9 +10,11 @@ import './FormRenderer.scss';
 
 interface FormRendererProps {
   form: FormSchema;
+  // Called when the user closes the summary of what was saved.
+  onSaved?: () => void;
 }
 
-export function FormRenderer({ form }: FormRendererProps) {
+export function FormRenderer({ form, onSaved }: FormRendererProps) {
   const { state, changeField, submit, reset, dismissError } = useSchemaForm(form);
   const isSaving = state.status === 'saving';
   // A required field that cannot be displayed can never be filled in.
@@ -23,6 +25,11 @@ export function FormRenderer({ form }: FormRendererProps) {
     // Prevent the default form submission behavior, which would cause a page reload.
     event.preventDefault();
     void submit();
+  }
+
+  function handleSavedClose() {
+    reset();
+    onSaved?.();
   }
 
   return (
@@ -61,7 +68,7 @@ export function FormRenderer({ form }: FormRendererProps) {
         </MessageDialog>
       )}
       {state.status === 'saved' && (
-        <SavedSummary form={form} values={state.values} saved={state.saved} onClose={reset} />
+        <SavedSummary form={form} values={state.values} saved={state.saved} onClose={handleSavedClose} />
       )}
     </form>
   );

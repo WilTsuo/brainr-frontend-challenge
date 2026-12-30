@@ -98,8 +98,8 @@ O backend acrescenta os campos que só o cliente com sessão usa.
       "defaultValue": "PRD-A",
       "optionsSource": { "url": "/api/products", "valueKey": "code", "labelKey": "name" }
     },
-    { "name": "quantity", "type": "number", "label": "Quantity", "required": true, "defaultValue": "100" },
-    { "name": "productionDate", "type": "date", "label": "Production date", "required": true, "defaultValue": "today" }
+    { "name": "quantity", "type": "number", "label": "Quantity", "required": true, "defaultValue": "100", "size": "small" },
+    { "name": "productionDate", "type": "date", "label": "Production date", "required": true, "defaultValue": "today", "size": "small" }
   ]
 }
 ```
@@ -266,12 +266,18 @@ Os lotes que estão prontos para um passo, para os campos `search-select`.
   {
     "batchNumber": "L-102",
     "label": "L-102 (6600 kg)",
-    "fills": { "productCode": "PRD-A", "customerName": "Example Market", "netWeight": "6600" }
+    "fills": {
+      "productCode": "PRD-A",
+      "birdType": "FREE_RANGE",
+      "customerName": "Example Market",
+      "inputWeight": "6600",
+      "netWeight": "6600"
+    }
   }
 ]
 ```
 
-`fills` traz o que já se sabe do lote, pelo nome do campo e sempre em texto. O frontend preenche os campos que o formulário tiver, e o utilizador pode mudá-los.
+`fills` traz o que já se sabe do lote, pelo nome do campo e sempre em texto. O frontend preenche os campos que o formulário tiver, e o utilizador pode mudá-los. `birdType` vem vazio quando a ordem do lote não o tem, para não ficar o de outro lote.
 
 O peso é o que ainda está na fábrica. É só uma ajuda: cada passo volta a verificar o lote ao gravar.
 

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatDate, toIsoDate } from '../../lib/date';
 import { FormRenderer } from './FormRenderer';
 import { formSchema } from './schema/formSchema';
@@ -16,6 +16,10 @@ const inspection = {
     { name: 'inspectionDate', type: 'date', label: 'Inspection date', defaultValue: 'today' },
   ],
 };
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('FormRenderer', () => {
   it('shows a backend error next to its field and keeps the value', async () => {
@@ -72,6 +76,28 @@ describe('FormRenderer', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('Inspection date is required.');
+  });
+
+  it('explains when the server cannot be reached and keeps the values', async () => {
+    render(<FormRenderer form={formSchema.parse(inspection)} />);
+    await userEvent.type(screen.getByLabelText('Product'), '{Backspace}A');
+    vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Could not reach the server.');
+    expect(screen.getByLabelText('Product')).toHaveValue('PRD-A');
+  });
+
+  it('cannot be changed or saved again while it is saving', async () => {
+    render(<FormRenderer form={formSchema.parse(inspection)} />);
+    // An answer that never arrives.
+    vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(new Promise(() => {}));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+    expect(screen.getByLabelText('Product')).toBeDisabled();
   });
 
   it('marks only the required fields', () => {

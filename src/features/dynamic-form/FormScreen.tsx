@@ -16,6 +16,8 @@ interface FormScreenProps {
 export function FormScreen({ formId, cache }: FormScreenProps) {
   const [form, setForm] = useState<FormSchema | null>(cache?.get(formId) ?? null);
   const [hasFailed, setHasFailed] = useState(false);
+  // Loads the form again after each save, because the record can change the options, such as the weight left in a batch.
+  const [saveCount, setSaveCount] = useState(0);
 
   useEffect(() => {
     // Ignores the answer if the user has already left this screen.
@@ -33,10 +35,10 @@ export function FormScreen({ formId, cache }: FormScreenProps) {
     return () => {
       isCurrent = false;
     };
-  }, [formId, cache]);
+  }, [formId, cache, saveCount]);
 
   if (form) {
-    return <FormRenderer form={form} />;
+    return <FormRenderer form={form} onSaved={() => setSaveCount((count) => count + 1)} />;
   }
   if (hasFailed) {
     return <p role="alert">{getText('formNotLoaded')}</p>;
