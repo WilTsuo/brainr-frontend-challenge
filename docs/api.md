@@ -234,7 +234,7 @@ Regista a chegada de um lote de aves vivas.
 
 **201 Created**: `id`, `batchNumber`, `createdAt` e o pedido em `data`.
 
-**422** e **409**: no formato de `POST /api/production-orders`. Códigos: `UNKNOWN_BATCH`, `REQUIRED`, `INVALID_QUANTITY`, `INVALID_WEIGHT`, `INVALID_DATE`, `DOCUMENTS_NOT_CHECKED`, `DUPLICATE_RECEPTION`.
+**422** e **409**: no formato de `POST /api/production-orders`. Códigos: `UNKNOWN_BATCH`, `REQUIRED`, `BIRD_TYPE_MISMATCH` (não é o tipo de ave da ordem), `INVALID_QUANTITY`, `INVALID_WEIGHT`, `INVALID_DATE`, `DOCUMENTS_NOT_CHECKED`, `DUPLICATE_RECEPTION`.
 
 ---
 

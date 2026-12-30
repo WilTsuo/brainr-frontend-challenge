@@ -42,6 +42,14 @@ describe('batch workflow', () => {
     expect(response.body.errors[0]).toMatchObject({ field: 'batchNumber', code: 'UNKNOWN_BATCH' });
   });
 
+  it('does not receive a bird type that was not ordered', async () => {
+    await post('/api/production-orders', { ...order, birdType: 'FREE_RANGE' });
+
+    const response = await post('/api/bird-receptions', reception);
+
+    expect(response.body.errors).toMatchObject([{ field: 'birdType', code: 'BIRD_TYPE_MISMATCH' }]);
+  });
+
   it('does not inspect a batch that was not received', async () => {
     const response = await post('/api/quality-inspections', inspection);
 

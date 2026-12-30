@@ -99,6 +99,22 @@ const batchNumberField: FieldDefinition = {
   required: true,
 };
 
+// The order and the reception share this list, so a batch keeps the same bird type from the start.
+const birdTypeField: FieldDefinition = {
+  name: 'birdType',
+  type: 'select',
+  label: 'Bird type',
+  required: true,
+  options: [
+    { value: 'FREE_RANGE', label: 'Free-range chicken' },
+    { value: 'ORGANIC', label: 'Organic chicken' },
+    { value: 'YOUNG', label: 'Young chicken' },
+    { value: 'HEN', label: 'Hen' },
+    { value: 'ROOSTER', label: 'Rooster' },
+    { value: 'CAPON', label: 'Capon' },
+  ],
+};
+
 const birdReceptionForm: FormDefinition = {
   schemaVersion: 1,
   id: 'bird-reception',
@@ -121,19 +137,7 @@ const birdReceptionForm: FormDefinition = {
         { value: 'FARM-06', label: 'Southwest farm' },
       ],
     },
-    {
-      name: 'birdType',
-      type: 'select',
-      label: 'Bird type',
-      required: true,
-      options: [
-        { value: 'FREE_RANGE', label: 'Free-range chicken' },
-        { value: 'ORGANIC', label: 'Organic chicken' },
-        { value: 'HEN', label: 'Hen' },
-        { value: 'ROOSTER', label: 'Rooster' },
-        { value: 'CAPON', label: 'Capon' },
-      ],
-    },
+    birdTypeField,
     { name: 'birdCount', type: 'number', label: 'Number of birds', required: true },
     { name: 'averageWeight', type: 'number', label: 'Average live weight (kg)', required: true },
     { name: 'arrivalDate', type: 'date', label: 'Arrival date', required: true, defaultValue: 'today' },
@@ -178,16 +182,7 @@ const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
   campoaves: {
     'production-order': [
       batchNumberField,
-      {
-        name: 'productLine',
-        type: 'select',
-        label: 'Product line',
-        required: true,
-        options: [
-          { value: 'FREE_RANGE', label: 'Free-range chicken' },
-          { value: 'ORGANIC', label: 'Organic chicken' },
-        ],
-      },
+      birdTypeField,
     ],
     'quality-inspection': [
       batchNumberField,

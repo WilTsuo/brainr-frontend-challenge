@@ -20,6 +20,13 @@ function isBatchApproved(batchNumber: unknown): boolean {
   );
 }
 
+// A customer may not choose the bird type in the order, and then any type is accepted.
+function isOrderedBirdType(batchNumber: unknown, birdType: unknown): boolean {
+  const order = db.productionOrders.find((candidate) => candidate.customFields.batchNumber === batchNumber);
+  const orderedType = order?.customFields.birdType;
+  return orderedType === undefined || orderedType === birdType;
+}
+
 const isFilled = (value: unknown) => typeof value === 'string' && value.trim() !== '';
 const isPositive = (value: unknown) => typeof value === 'number' && value > 0;
 const isPositiveInteger = (value: unknown) => isPositive(value) && Number.isInteger(value);
@@ -58,7 +65,12 @@ const createBirdReception: Route = {
         ['batchNumber', isBatchOrdered(batchNumber), 'UNKNOWN_BATCH', 'There is no production order for this batch.'],
         ['truckPlate', isFilled(input.truckPlate), 'REQUIRED', REQUIRED],
         ['originFarm', isFilled(input.originFarm), 'REQUIRED', REQUIRED],
-        ['birdType', isFilled(input.birdType), 'REQUIRED', REQUIRED],
+        [
+          'birdType',
+          isFilled(input.birdType) && isOrderedBirdType(batchNumber, input.birdType),
+          'BIRD_TYPE_MISMATCH',
+          'Choose the bird type of the production order of this batch.',
+        ],
         ['birdCount', isPositiveInteger(input.birdCount), 'INVALID_QUANTITY', NOT_POSITIVE_INTEGER],
         ['averageWeight', isPositive(input.averageWeight), 'INVALID_WEIGHT', NOT_POSITIVE],
         ['arrivalDate', isPastDate(input.arrivalDate), 'INVALID_DATE', FUTURE_DATE],
