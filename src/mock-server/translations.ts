@@ -29,6 +29,13 @@ const portuguese: Record<string, string> = {
   'Number of pallets': 'Número de paletes',
   'Dispatch date': 'Data de expedição',
 
+  // Sections
+  Transport: 'Transporte',
+  Birds: 'Aves',
+  Order: 'Encomenda',
+  Load: 'Carga',
+  Traceability: 'Rastreabilidade',
+
   // Fields of each customer
   'Batch number': 'Número do lote',
   'Origin farm': 'Exploração de origem',
@@ -91,6 +98,7 @@ export function translateForm(form: FormDefinition, translate: Translate): FormD
     fields: form.fields.map((field) => ({
       ...field,
       label: translate(field.label),
+      section: field.section && translate(field.section),
       options: field.options?.map((option) => ({ ...option, label: translate(option.label) })),
     })),
   };

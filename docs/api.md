@@ -87,6 +87,8 @@ Definição de um formulário. O frontend usa-a para desenhar o ecrã.
 - `label`: texto mostrado ao utilizador.
 - `required`: se o campo é obrigatório.
 - `defaultValue` (opcional): valor inicial, sempre em texto. Num campo `date`, `today` significa a data local do browser.
+- `section` (opcional): título do grupo a que o campo pertence. Os campos seguidos com a mesma secção aparecem juntos.
+- `size` (opcional): `small` para um campo de valor curto, que pode partilhar a linha com outro, ou `full`, por defeito. É o frontend que decide como o mostra. Nunca se enviam pixels, colunas ou cores.
 - `options` (opcional): opções fixas de um `select` ou `search-select`, no formato `{ "value", "label" }`.
 - `optionsSource` (opcional): opções de um `select` ou `search-select` que vêm de outro endpoint. `url` é o endereço, `valueKey` a propriedade com o valor a enviar e `labelKey` a propriedade com o texto a mostrar.
 

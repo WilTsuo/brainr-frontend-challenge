@@ -5,6 +5,9 @@ interface FieldDefinition {
   required: boolean;
   // For date fields, "today" is resolved by the frontend when the form opens.
   defaultValue?: string;
+  // Meaning for the layout. How it looks is decided by the frontend.
+  section?: string;
+  size?: 'small' | 'full';
   options?: { value: string; label: string }[];
   optionsSource?: { url: string; valueKey: string; labelKey: string };
 }
@@ -41,6 +44,7 @@ const productionOrderForm: FormDefinition = {
       label: 'Quantity',
       required: true,
       defaultValue: '100',
+      size: 'small',
     },
     {
       name: 'productionDate',
@@ -48,6 +52,7 @@ const productionOrderForm: FormDefinition = {
       label: 'Production date',
       required: true,
       defaultValue: 'today',
+      size: 'small',
     },
   ],
 };
@@ -76,6 +81,7 @@ const qualityInspectionForm: FormDefinition = {
       label: 'Result',
       required: true,
       defaultValue: 'APPROVED',
+      size: 'small',
       options: [
         { value: 'APPROVED', label: 'Approved' },
         { value: 'REJECTED', label: 'Rejected' },
@@ -87,6 +93,7 @@ const qualityInspectionForm: FormDefinition = {
       label: 'Inspection date',
       required: true,
       defaultValue: 'today',
+      size: 'small',
     },
   ],
 };
@@ -122,12 +129,22 @@ const birdReceptionForm: FormDefinition = {
   endpoint: '/api/bird-receptions',
   fields: [
     batchNumberField,
-    { name: 'truckPlate', type: 'text', label: 'Truck plate', required: true },
+    { name: 'truckPlate', type: 'text', label: 'Truck plate', required: true, section: 'Transport', size: 'small' },
+    {
+      name: 'arrivalDate',
+      type: 'date',
+      label: 'Arrival date',
+      required: true,
+      defaultValue: 'today',
+      section: 'Transport',
+      size: 'small',
+    },
     {
       name: 'originFarm',
       type: 'search-select',
       label: 'Origin farm',
       required: true,
+      section: 'Transport',
       options: [
         { value: 'FARM-01', label: 'North farm' },
         { value: 'FARM-02', label: 'South farm' },
@@ -137,11 +154,23 @@ const birdReceptionForm: FormDefinition = {
         { value: 'FARM-06', label: 'Southwest farm' },
       ],
     },
-    birdTypeField,
-    { name: 'birdCount', type: 'number', label: 'Number of birds', required: true },
-    { name: 'averageWeight', type: 'number', label: 'Average live weight (kg)', required: true },
-    { name: 'arrivalDate', type: 'date', label: 'Arrival date', required: true, defaultValue: 'today' },
-    { name: 'areDocumentsChecked', type: 'checkbox', label: 'Transport documents checked', required: false },
+    {
+      name: 'areDocumentsChecked',
+      type: 'checkbox',
+      label: 'Transport documents checked',
+      required: false,
+      section: 'Transport',
+    },
+    { ...birdTypeField, section: 'Birds' },
+    { name: 'birdCount', type: 'number', label: 'Number of birds', required: true, section: 'Birds', size: 'small' },
+    {
+      name: 'averageWeight',
+      type: 'number',
+      label: 'Average live weight (kg)',
+      required: true,
+      section: 'Birds',
+      size: 'small',
+    },
   ],
 };
 
@@ -151,11 +180,19 @@ const dispatchForm: FormDefinition = {
   title: 'Dispatch',
   endpoint: '/api/dispatches',
   fields: [
-    batchNumberField,
-    { name: 'customerOrder', type: 'text', label: 'Customer order', required: true },
-    { name: 'truckPlate', type: 'text', label: 'Truck plate', required: true },
-    { name: 'palletCount', type: 'number', label: 'Number of pallets', required: true },
-    { name: 'dispatchDate', type: 'date', label: 'Dispatch date', required: true, defaultValue: 'today' },
+    { ...batchNumberField, section: 'Order', size: 'small' },
+    { name: 'customerOrder', type: 'text', label: 'Customer order', required: true, section: 'Order', size: 'small' },
+    { name: 'palletCount', type: 'number', label: 'Number of pallets', required: true, section: 'Load', size: 'small' },
+    {
+      name: 'dispatchDate',
+      type: 'date',
+      label: 'Dispatch date',
+      required: true,
+      defaultValue: 'today',
+      section: 'Load',
+      size: 'small',
+    },
+    { name: 'truckPlate', type: 'text', label: 'Truck plate', required: true, section: 'Load' },
   ],
 };
 
@@ -172,21 +209,41 @@ const formClients: Record<string, string[]> = {
 const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
   // Illustrative examples: these are not the real requirements of these companies.
   lusiaves: {
-    'production-order': [batchNumberField],
+    'production-order': [{ ...batchNumberField, section: 'Traceability' }],
     'quality-inspection': [
-      batchNumberField,
-      { name: 'coreTemperature', type: 'number', label: 'Core temperature (°C)', required: true },
-      { name: 'isPackagingIntact', type: 'checkbox', label: 'Packaging is intact', required: false },
+      { ...batchNumberField, section: 'Traceability', size: 'small' },
+      {
+        name: 'coreTemperature',
+        type: 'number',
+        label: 'Core temperature (°C)',
+        required: true,
+        section: 'Traceability',
+        size: 'small',
+      },
+      {
+        name: 'isPackagingIntact',
+        type: 'checkbox',
+        label: 'Packaging is intact',
+        required: false,
+        section: 'Traceability',
+      },
     ],
   },
   campoaves: {
     'production-order': [
-      batchNumberField,
-      birdTypeField,
+      { ...batchNumberField, section: 'Traceability', size: 'small' },
+      { ...birdTypeField, section: 'Traceability', size: 'small' },
     ],
     'quality-inspection': [
-      batchNumberField,
-      { name: 'daysOutdoors', type: 'number', label: 'Days outdoors', required: false },
+      { ...batchNumberField, section: 'Traceability', size: 'small' },
+      {
+        name: 'daysOutdoors',
+        type: 'number',
+        label: 'Days outdoors',
+        required: false,
+        section: 'Traceability',
+        size: 'small',
+      },
     ],
   },
 };

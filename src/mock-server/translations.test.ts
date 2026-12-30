@@ -3,7 +3,7 @@ import type { FormDefinition } from './forms';
 
 async function getTexts(url: string): Promise<string[]> {
   const form = (await (await fetch(url)).json()) as FormDefinition;
-  return [form.title, ...form.fields.flatMap((field) => [field.label, ...(field.options ?? []).map(({ label }) => label)])];
+  return [form.title, ...form.fields.flatMap((field) => [field.label, field.section ?? '', ...(field.options ?? []).map(({ label }) => label)])];
 }
 
 describe('translations', () => {
@@ -16,7 +16,7 @@ describe('translations', () => {
       const english = await getTexts(`/api/forms/${form}?client=${client}`);
       const portuguese = await getTexts(`/api/forms/${form}?client=${client}&lang=pt`);
 
-      expect(portuguese.filter((text) => english.includes(text))).toEqual([]);
+      expect(portuguese.filter((text) => text !== '' && english.includes(text))).toEqual([]);
     },
   );
 

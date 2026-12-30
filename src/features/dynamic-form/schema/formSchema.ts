@@ -5,6 +5,10 @@ const baseField = z.object({
   label: z.string(),
   required: z.boolean().default(false),
   defaultValue: z.string().optional(),
+  // What the field means for the layout, never pixels or columns: the frontend decides how to show it.
+  section: z.string().optional(),
+  // A size that this frontend does not know is ignored.
+  size: z.enum(['small', 'full']).optional().catch(undefined),
 });
 
 const textField = baseField.extend({ type: z.literal('text') });

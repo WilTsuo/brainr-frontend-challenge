@@ -35,6 +35,34 @@
   }
 }
 
+.form-section {
+  display: grid;
+  // One column on narrow screens, where small fields also take the whole line.
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-short);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+
+  legend {
+    width: 100%;
+    margin-bottom: var(--spacing-x-short);
+    padding: var(--spacing-x-short) 0 var(--spacing-tiny);
+    border-bottom: 1px solid var(--borders-card);
+    font-weight: 700;
+    color: var(--text-emphasis);
+  }
+
+  @media (min-width: 480px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > div:not(.form-field-small) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 .form-message {
   margin: 0;
   padding: var(--spacing-x-short) var(--spacing-short);

@@ -2,6 +2,7 @@ import type { FormEvent } from 'react';
 import { getText } from '../../lib/texts';
 import { fieldRegistry } from './fields/fieldRegistry';
 import type { FormSchema } from './schema/formSchema';
+import { getSections } from './schema/formSections';
 import { useSchemaForm } from './state/useSchemaForm';
 import './FormRenderer.scss';
 
@@ -26,19 +27,25 @@ export function FormRenderer({ form }: FormRendererProps) {
     <form className="card" onSubmit={handleSubmit}>
       <h2>{form.title}</h2>
 
-      {form.fields.map((field) => {
-        const Field = fieldRegistry[field.type];
-        return (
-          <Field
-            key={field.name}
-            field={field}
-            value={state.values[field.name] ?? ''}
-            error={state.fieldErrors[field.name]}
-            isDisabled={isDisabled}
-            onChange={(value) => changeField(field.name, value)}
-          />
-        );
-      })}
+      {getSections(form.fields).map((section) => (
+        <fieldset key={section.fields[0]?.name} className="form-section">
+          {section.title && <legend>{section.title}</legend>}
+          {section.fields.map((field) => {
+            const Field = fieldRegistry[field.type];
+            return (
+              <div key={field.name} className={field.size === 'small' ? 'form-field-small' : undefined}>
+                <Field
+                  field={field}
+                  value={state.values[field.name] ?? ''}
+                  error={state.fieldErrors[field.name]}
+                  isDisabled={isDisabled}
+                  onChange={(value) => changeField(field.name, value)}
+                />
+              </div>
+            );
+          })}
+        </fieldset>
+      ))}
 
       <button type="submit" disabled={isDisabled}>
         {getText(isSaving ? 'saving' : 'save')}

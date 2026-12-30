@@ -30,6 +30,12 @@ describe('formSchema', () => {
     });
   });
 
+  it('ignores a size that it does not know', () => {
+    const form = formSchema.parse({ ...validForm, fields: [{ ...validForm.fields[0], size: 'gigantic' }] });
+
+    expect(form.fields[0]).toMatchObject({ type: 'text', size: undefined });
+  });
+
   it('rejects a form without an endpoint', () => {
     const result = formSchema.safeParse({ ...validForm, endpoint: undefined });
     expect(result.success).toBe(false);
