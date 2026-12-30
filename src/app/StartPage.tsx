@@ -1,28 +1,15 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { getText } from '../lib/texts';
-import { getClients, signIn, type Client } from './session';
+import type { Client } from './session';
 import './StartPage.scss';
 
 interface StartPageProps {
-  onSignIn: (client: Client) => void;
+  clients: Client[];
+  hasFailed: boolean;
+  onSignIn: (clientId: string) => void;
 }
 
-export function StartPage({ onSignIn }: StartPageProps) {
-  const [clients, setClients] = useState<Client[]>([]);
-  const [hasFailed, setHasFailed] = useState(false);
-
-  useEffect(() => {
-    getClients()
-      .then(setClients)
-      .catch(() => setHasFailed(true));
-  }, []);
-
-  function handleSignIn(clientId: string) {
-    signIn(clientId)
-      .then(onSignIn)
-      .catch(() => setHasFailed(true));
-  }
-
+export function StartPage({ clients, hasFailed, onSignIn }: StartPageProps) {
   return (
     <main className="start-page">
       <title>BRAINR</title>
@@ -38,7 +25,7 @@ export function StartPage({ onSignIn }: StartPageProps) {
             type="button"
             className="client-card"
             style={client.cssVariables as CSSProperties}
-            onClick={() => handleSignIn(client.id)}
+            onClick={() => onSignIn(client.id)}
           >
             {/* The same bar that the customer sees after signing in. */}
             <span className="shellbar">

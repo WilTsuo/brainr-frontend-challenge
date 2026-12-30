@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getSession, signOut, type Client } from './session';
+import { getClients, getSession, signIn, signOut, type Client } from './session';
 import { StartPage } from './StartPage';
 import { Workspace } from './Workspace';
 import './App.scss';
@@ -7,18 +7,33 @@ import './App.scss';
 export function App() {
   // undefined while it loads, null when nobody is signed in.
   const [client, setClient] = useState<Client | null | undefined>(undefined);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
-    getSession()
-      .then(setClient)
-      .catch(() => setClient(null));
+    // Both at the same time, so the start page appears complete and does not wait twice.
+    Promise.all([getSession(), getClients()])
+      .then(([sessionClient, allClients]) => {
+        setClients(allClients);
+        setClient(sessionClient);
+      })
+      .catch(() => {
+        setHasFailed(true);
+        setClient(null);
+      });
   }, []);
+
+  function handleSignIn(clientId: string) {
+    signIn(clientId)
+      .then(setClient)
+      .catch(() => setHasFailed(true));
+  }
 
   function handleSignOut() {
     void signOut().finally(() => setClient(null));
   }
 
   if (client === undefined) return null;
-  if (client === null) return <StartPage onSignIn={setClient} />;
+  if (client === null) return <StartPage clients={clients} hasFailed={hasFailed} onSignIn={handleSignIn} />;
   return <Workspace client={client} onSignOut={handleSignOut} />;
 }
