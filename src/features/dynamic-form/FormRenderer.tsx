@@ -43,11 +43,15 @@ export function FormRenderer({ form }: FormRendererProps) {
       </button>
 
       {state.formError && (
-        <p className="field-error" role="alert">
+        <p className="form-message form-message-error" role="alert">
           {state.formError}
         </p>
       )}
-      {state.status === 'saved' && <p className="message">Saved</p>}
+      {state.status === 'saved' && (
+        <p className="form-message form-message-success" role="status">
+          Saved
+        </p>
+      )}
     </form>
   );
 }

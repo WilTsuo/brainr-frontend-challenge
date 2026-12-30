@@ -34,6 +34,18 @@ describe('toRequestBody', () => {
     expect(result).toEqual({ quantity: 50, date: '2026-01-05', notes: 'Urgent' });
   });
 
+  it('sends checkboxes as true or false', () => {
+    const checkboxForm = formSchema.parse({
+      ...form,
+      fields: [
+        { name: 'checked', type: 'checkbox', label: 'Checked' },
+        { name: 'untouched', type: 'checkbox', label: 'Untouched' },
+      ],
+    });
+
+    expect(toRequestBody(checkboxForm, { checked: 'true', untouched: '' })).toEqual({ checked: true, untouched: false });
+  });
+
   it('leaves out empty and unsupported fields', () => {
     const result = toRequestBody(form, { quantity: '', date: '2026-01-05', notes: '', signature: 'x' });
     expect(result).toEqual({ date: '2026-01-05' });

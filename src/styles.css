@@ -52,6 +52,9 @@
   --spacing-medium: 24px;
   --spacing-large: 32px;
   --control-height: 36px;
+  --shellbar-logo-height: 17px;
+  --shellbar-logo-background: transparent;
+  --shellbar-logo-radius: 0;
 
   /* Typography ("72" is the design-system font; falls back when not installed) */
   --font-family: '72', '72full', Arial, Helvetica, sans-serif;
@@ -72,6 +75,11 @@ body {
   margin: 0;
 }
 
+.layout {
+  min-height: 100vh;
+  background: var(--background-layout-base);
+}
+
 /* Shell bar ---------------------------------------------------------------- */
 
 .shellbar {
@@ -84,7 +92,9 @@ body {
 
 .shellbar-logo {
   display: block;
-  height: 17px;
+  height: var(--shellbar-logo-height);
+  background: var(--shellbar-logo-background);
+  border-radius: var(--shellbar-logo-radius);
   width: auto;
 }
 
@@ -119,11 +129,11 @@ body {
 }
 
 .tab:hover:not(.active) {
-  color: var(--action-main);
+  color: var(--background-tab-line);
 }
 
 .tab.active {
-  color: var(--action-main);
+  color: var(--background-tab-line);
 }
 
 .tab.active::after {
@@ -170,10 +180,13 @@ body {
   color: var(--text-emphasis);
 }
 
-.card label {
+.field {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-tiny);
+}
+
+.card label {
   font-size: var(--text-300);
   line-height: var(--line-height-20);
   color: var(--text-main);
@@ -238,15 +251,33 @@ body {
   cursor: default;
 }
 
-.message {
+.form-message {
   margin: 0;
-  color: var(--text-main);
+  padding: var(--spacing-x-short) var(--spacing-short);
+  border-left: 4px solid;
+  border-radius: var(--corner-radius-soft);
+}
+
+.form-message-success {
+  background: var(--semantic-positive-light);
+  border-color: var(--semantic-positive-main);
+}
+
+.form-message-success::before {
+  content: '✓ ' / '';
+  color: var(--semantic-positive-main);
+  font-weight: 700;
+}
+
+.form-message-error {
+  background: var(--semantic-negative-light);
+  border-color: var(--semantic-negative-main);
 }
 
 /* Dynamic form fields ------------------------------------------------------- */
 
 .field-error {
-  margin: var(--spacing-tiny) 0 0;
+  margin: 0;
   color: var(--semantic-negative-main);
 }
 
@@ -260,6 +291,86 @@ body {
 
 .card [aria-invalid='true'] {
   border-color: var(--borders-form-error);
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-x-short);
+}
+
+.checkbox-field input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.date-field,
+.search-select {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.date-field-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-main);
+  width: var(--control-height);
+  height: var(--control-height);
+  background: none;
+  border: none;
+  border-radius: var(--corner-radius-medium);
+  cursor: pointer;
+}
+
+.date-field-button:focus-visible {
+  outline: 1px solid var(--action-focus);
+  outline-offset: -4px;
+}
+
+/* Invisible, but it must stay on the page so the calendar opens next to the field. */
+.date-field .date-field-calendar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.search-select-list {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--spacing-tiny));
+  left: 0;
+  right: 0;
+  max-height: 200px;
+  margin: 0;
+  padding: var(--spacing-tiny);
+  overflow-y: auto;
+  list-style: none;
+  background: var(--background-layout-content);
+  border: 1px solid var(--borders-form-default);
+  border-radius: var(--corner-radius-medium);
+}
+
+.search-select-list li {
+  padding: var(--spacing-x-short);
+  border-radius: var(--corner-radius-soft);
+  cursor: pointer;
+}
+
+.search-select-list li:hover,
+.search-select-list li[aria-selected='true'] {
+  background: var(--action-lightest);
 }
 
 /* Skeleton loader for dynamic forms ---------------------------------------------------------- */

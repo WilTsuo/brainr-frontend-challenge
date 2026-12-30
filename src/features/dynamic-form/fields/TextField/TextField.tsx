@@ -1,21 +1,13 @@
-import { useId } from 'react';
 import { FieldLayout } from '../FieldLayout';
 import type { FieldProps } from '../props';
+import { useFieldInput } from '../useFieldInput';
 
-export function TextField({ field, value, error, isDisabled, onChange }: FieldProps) {
-  const errorId = useId();
+export function TextField(props: FieldProps) {
+  const { layoutProps, inputProps } = useFieldInput(props);
 
   return (
-    <FieldLayout label={field.label} error={error} errorId={errorId}>
-      <input
-        type="text"
-        value={value}
-        required={field.required}
-        disabled={isDisabled}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? errorId : undefined}
-        onChange={(event) => onChange(event.target.value)}
-      />
+    <FieldLayout {...layoutProps}>
+      <input type="text" {...inputProps} onChange={(event) => props.onChange(event.target.value)} />
     </FieldLayout>
   );
 }

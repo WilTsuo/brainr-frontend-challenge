@@ -1,24 +1,20 @@
 import type { ReactNode } from 'react';
+import { FieldError } from './FieldError';
 
 interface FieldLayoutProps {
   label: string;
+  inputId: string;
   error?: string;
   errorId: string;
   children: ReactNode;
 }
 
-export function FieldLayout({ label, error, errorId, children }: FieldLayoutProps) {
+export function FieldLayout({ label, inputId, error, errorId, children }: FieldLayoutProps) {
   return (
     <div className="field">
-      <label>
-        {label}
-        {children}
-      </label>
-      {error && (
-        <p id={errorId} className="field-error">
-          {error}
-        </p>
-      )}
+      <label htmlFor={inputId}>{label}</label>
+      {children}
+      <FieldError id={errorId} message={error} />
     </div>
   );
 }

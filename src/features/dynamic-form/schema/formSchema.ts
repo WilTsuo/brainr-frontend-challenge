@@ -10,6 +10,7 @@ const baseField = z.object({
 const textField = baseField.extend({ type: z.literal('text') });
 const numberField = baseField.extend({ type: z.literal('number') });
 const dateField = baseField.extend({ type: z.literal('date') });
+const checkboxField = baseField.extend({ type: z.literal('checkbox') });
 
 const selectField = baseField.extend({
   type: z.literal('select'),
@@ -19,7 +20,17 @@ const selectField = baseField.extend({
     .optional(),
 });
 
-const knownField = z.discriminatedUnion('type', [textField, numberField, dateField, selectField]);
+// Same data as a select, but the user can type to filter the options.
+const searchSelectField = selectField.extend({ type: z.literal('search-select') });
+
+const knownField = z.discriminatedUnion('type', [
+  textField,
+  numberField,
+  dateField,
+  checkboxField,
+  selectField,
+  searchSelectField,
+]);
 
 //! A field type this frontend does not know yet must not break the whole form.
 const unsupportedField = baseField
