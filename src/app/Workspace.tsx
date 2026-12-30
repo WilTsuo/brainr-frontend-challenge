@@ -60,6 +60,18 @@ export function Workspace({ client, onSignOut }: WorkspaceProps) {
         ))}
       </nav>
 
+      {/* On narrow screens a list replaces the tabs, which would take several lines. */}
+      <label className="screen-select">
+        {getText('screen')}
+        <select value={activeId ?? ''} onChange={(event) => setSelectedId(event.target.value)}>
+          {tabs.map((tab) => (
+            <option key={tab.id} value={tab.id}>
+              {tab.title}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <main className={activeId === BATCHES_ID ? 'content content-wide' : 'content'}>
         {hasFailed && <p role="alert">{getText('formsNotLoaded')}</p>}
         {activeId === BATCHES_ID && <BatchOverview />}

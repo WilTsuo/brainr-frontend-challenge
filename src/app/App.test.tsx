@@ -14,6 +14,14 @@ describe('App', () => {
     expect(screen.queryByLabelText('Quantity')).not.toBeInTheDocument();
   });
 
+  it('can also switch with the list of narrow screens', async () => {
+    render(<App />);
+
+    await userEvent.selectOptions(await screen.findByLabelText('Screen'), 'Quality Inspection');
+
+    expect(await screen.findByRole('heading', { name: 'Quality Inspection' })).toBeInTheDocument();
+  });
+
   it('asks for the system first, and uses the logo, icon and title of the chosen one', async () => {
     await fetch('/api/session', { method: 'DELETE' });
     render(<App />);

@@ -23,6 +23,17 @@ describe('BatchOverview', () => {
     expect(within(screen.getByRole('table')).queryByRole('listitem')).not.toBeInTheDocument();
   });
 
+  it('finds a batch by its number', async () => {
+    render(<BatchOverview />);
+    const search = await screen.findByLabelText('Search for a batch');
+
+    await userEvent.type(search, 'l-102');
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['L-102']);
+
+    await userEvent.type(search, 'x');
+    expect(screen.getByText('No results')).toBeInTheDocument();
+  });
+
   it('shows the stage and the weight of each batch', async () => {
     render(<BatchOverview />);
 

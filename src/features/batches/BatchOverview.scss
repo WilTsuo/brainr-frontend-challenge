@@ -10,6 +10,11 @@
     font-size: 22px;
     line-height: 1.3;
   }
+
+  @media (max-width: 480px) {
+    gap: var(--spacing-short);
+    padding: var(--spacing-short);
+  }
 }
 
 .batch-stages {

@@ -11,6 +11,7 @@ export function BatchOverview() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [openBatch, setOpenBatch] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     getOverview()
@@ -21,6 +22,9 @@ export function BatchOverview() {
   if (hasFailed) return <p role="alert">{getText('batchesNotLoaded')}</p>;
   if (!overview) return <p role="status">{getText('loadingBatches')}</p>;
 
+  const matches = overview.batches.filter(({ batchNumber }) =>
+    batchNumber.toLowerCase().includes(search.trim().toLowerCase()),
+  );
   const formatWeight = (weight: number) => (weight > 0 ? `${weight} kg` : '–');
 
   return (
@@ -36,6 +40,11 @@ export function BatchOverview() {
         ))}
       </ul>
 
+      <label className="field">
+        {getText('searchBatch')}
+        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+      </label>
+
       <div className="batch-table">
         <table>
           <thead>
@@ -47,7 +56,7 @@ export function BatchOverview() {
             </tr>
           </thead>
           <tbody>
-            {overview.batches.map(({ batchNumber, stageId, receivedWeight, dispatchedWeight, steps }) => {
+            {matches.map(({ batchNumber, stageId, receivedWeight, dispatchedWeight, steps }) => {
               const stage = overview.stages.find(({ id }) => id === stageId);
               const isOpen = batchNumber === openBatch;
               return (
@@ -87,6 +96,7 @@ export function BatchOverview() {
             })}
           </tbody>
         </table>
+        {matches.length === 0 && <p role="status">{getText('noResults')}</p>}
       </div>
     </section>
   );

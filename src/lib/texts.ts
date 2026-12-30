@@ -4,6 +4,7 @@ import { getLanguage, type Language } from './language';
 const english = {
   chooseSystem: 'Choose the system you want to test',
   signOut: 'Sign out',
+  screen: 'Screen',
   save: 'Save',
   saving: 'Saving…',
   saved: 'Saved',
@@ -22,6 +23,7 @@ const english = {
   formsNotLoaded: 'The forms could not be loaded. Please try again later.',
   batches: 'Batches',
   batch: 'Batch',
+  searchBatch: 'Search for a batch',
   stage: 'Stage',
   weightIn: 'Weight in',
   weightOut: 'Weight out',
@@ -38,6 +40,7 @@ const texts: Record<Language, Record<TextKey, string>> = {
   pt: {
     chooseSystem: 'Escolha o sistema que quer testar',
     signOut: 'Sair',
+    screen: 'Ecrã',
     save: 'Gravar',
     saving: 'A gravar…',
     saved: 'Gravado',
@@ -56,6 +59,7 @@ const texts: Record<Language, Record<TextKey, string>> = {
     formsNotLoaded: 'Não foi possível carregar os formulários. Tente novamente mais tarde.',
     batches: 'Lotes',
     batch: 'Lote',
+    searchBatch: 'Procurar um lote',
     stage: 'Etapa',
     weightIn: 'Peso de entrada',
     weightOut: 'Peso de saída',

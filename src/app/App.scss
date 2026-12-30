@@ -38,7 +38,6 @@
 
 .tabs {
   display: flex;
-  flex-wrap: wrap;
   padding: 0 var(--spacing-large);
   background: var(--background-layout-base);
   border-bottom: 1px solid var(--borders-tabs);
@@ -88,4 +87,35 @@
 // Screens with a table need more room than a form.
 .content-wide {
   max-width: 1100px;
+}
+
+.screen-select {
+  display: none;
+  padding: var(--spacing-short);
+  border-bottom: 1px solid var(--borders-tabs);
+
+  select {
+    display: block;
+    width: 100%;
+    height: var(--control-height);
+    margin-top: var(--spacing-tiny);
+    padding: 0 var(--spacing-x-short);
+    font: inherit;
+    font-weight: 700;
+    color: var(--text-main);
+    background: var(--background-layout-content);
+    border: 1px solid var(--borders-form-default);
+    border-radius: var(--corner-radius-medium);
+  }
+}
+
+// Tablets and phones.
+@media (max-width: 900px) {
+  .tabs {
+    display: none;
+  }
+
+  .screen-select {
+    display: block;
+  }
 }
