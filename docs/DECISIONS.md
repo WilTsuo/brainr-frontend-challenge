@@ -18,7 +18,7 @@ GET /api/forms/<id>  →  Zod verifica  →  registo escolhe o componente de cad
 
 ## Decisões principais
 
-**O backend descreve, o frontend desenha.** A definição diz o que um campo é (`section`, `size: small`), e nunca pixels ou colunas. Assim, o mesmo formulário adapta-se ao telemóvel. A exceção é o tema de cada cliente, que são cores em variáveis CSS.
+**O backend descreve, o frontend desenha.** A definição diz o que um campo é (`section`, `size: small`), e nunca pixels ou colunas. Assim, o mesmo formulário adapta-se ao telemóvel. A exceção é o tema de cada cliente, que são cores e alguns tamanhos em variáveis CSS.
 
 **Um campo desconhecido não estraga o ecrã.** Se o backend enviar um tipo que esta versão não conhece, o resto continua a funcionar. Só bloqueio a gravação se esse campo for obrigatório.
 

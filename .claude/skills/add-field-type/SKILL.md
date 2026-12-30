@@ -35,7 +35,7 @@ The examples use a type called `textarea`.
 
 3. **Registry**, in `fields/fieldRegistry.ts`: map `textarea` to the component. TypeScript fails until this is done.
 4. **Value**, in `schema/formValues.ts`: form values are always text. Change `toRequestBody` only if the backend expects something else, such as a number or a boolean.
-5. **Styles**, in `fields/TextareaField/TextareaField.scss`: only if the shared styles are not enough. `src/styles.css` already covers `input` and `select`.
+5. **Styles**, in `fields/TextareaField/TextareaField.scss`: the component above imports this file, so create it. `src/styles.css` only covers `input` and `select`, and a `textarea` needs its own font, border and focus. If the shared styles are enough for your type, leave out both the file and the import.
 6. **Test**, in `fields/fields.test.tsx`: find the field by its label, use it as a person would, and check what `onChange` receives. Add a test to `schema/formValues.test.ts` if step 4 changed.
 7. **Backend**: add the type to `FieldDefinition` in `src/mock-server/forms/forms.ts` and describe it in `docs/api.md`, which is written in Portuguese.
 
