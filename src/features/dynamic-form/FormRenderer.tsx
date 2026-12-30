@@ -1,0 +1,53 @@
+import type { FormEvent } from 'react';
+import { fieldRegistry } from './fields/fieldRegistry';
+import type { FormSchema } from './formSchema';
+import { useSchemaForm } from './state/useSchemaForm';
+
+interface FormRendererProps {
+  form: FormSchema;
+}
+
+export function FormRenderer({ form }: FormRendererProps) {
+  const { state, changeField, submit } = useSchemaForm(form);
+  const isSaving = state.status === 'saving';
+  // A required field that cannot be displayed can never be filled in.
+  const isBlocked = form.fields.some((field) => field.type === 'unsupported' && field.required);
+  const isDisabled = isSaving || isBlocked;
+
+  function handleSubmit(event: FormEvent) {
+    // Prevent the default form submission behavior, which would cause a page reload.
+    event.preventDefault();
+    void submit();
+  }
+
+  return (
+    <form className="card" onSubmit={handleSubmit}>
+      <h2>{form.title}</h2>
+
+      {form.fields.map((field) => {
+        const Field = fieldRegistry[field.type];
+        return (
+          <Field
+            key={field.name}
+            field={field}
+            value={state.values[field.name] ?? ''}
+            error={state.fieldErrors[field.name]}
+            isDisabled={isDisabled}
+            onChange={(value) => changeField(field.name, value)}
+          />
+        );
+      })}
+
+      <button type="submit" disabled={isDisabled}>
+        {isSaving ? 'Saving…' : 'Save'}
+      </button>
+
+      {state.formError && (
+        <p className="field-error" role="alert">
+          {state.formError}
+        </p>
+      )}
+      {state.status === 'saved' && <p className="message">Saved</p>}
+    </form>
+  );
+}
