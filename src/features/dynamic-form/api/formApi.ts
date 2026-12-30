@@ -1,22 +1,16 @@
 import { z } from 'zod';
+import { getJson } from '../../../lib/getJson';
+import { withClient } from '../../../lib/withClient';
 import { formListSchema, formSchema, type FormField, type FormSchema, type FormSummary } from '../schema/formSchema';
 import { toRequestBody } from '../schema/formValues';
 import { normalizeErrors, type FormErrors } from './normalizeErrors';
 
 export async function getFormList(): Promise<FormSummary[]> {
-  const response = await fetch('/api/forms');
-  if (!response.ok) {
-    throw new Error('Could not load the list of forms.');
-  }
-  return formListSchema.parse(await response.json());
+  return formListSchema.parse(await getJson('/api/forms', 'Could not load the list of forms.'));
 }
 
 export async function getForm(id: string): Promise<FormSchema> {
-  const response = await fetch(`/api/forms/${id}`);
-  if (!response.ok) {
-    throw new Error(`Could not load form "${id}".`);
-  }
-  const form = formSchema.parse(await response.json());
+  const form = formSchema.parse(await getJson(withClient(`/api/forms/${id}`), `Could not load form "${id}".`));
   return { ...form, fields: await Promise.all(form.fields.map(loadOptions)) };
 }
 
@@ -43,13 +37,9 @@ const optionItems = z.array(z.record(z.string(), z.unknown()));
 
 // Turns optionsSource into options, so the fields never need to fetch.
 async function loadOptions(field: FormField): Promise<FormField> {
-  if (field.type !== 'select' || !field.optionsSource) return field;
+  if (!('optionsSource' in field) || !field.optionsSource) return field;
 
   const { url, valueKey, labelKey } = field.optionsSource;
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Could not load the options of "${field.label}".`);
-  }
-  const items = optionItems.parse(await response.json());
+  const items = optionItems.parse(await getJson(url, `Could not load the options of "${field.label}".`));
   return { ...field, options: items.map((item) => ({ value: String(item[valueKey]), label: String(item[labelKey]) })) };
 }

@@ -41,6 +41,9 @@ Lista dos formulários disponíveis, usada na navegação.
 
 Definição de um formulário. O frontend usa-a para desenhar o ecrã.
 
+**Query**
+- `client` (opcional): cliente para o qual se pede o formulário. O backend acrescenta os campos que só esse cliente usa. Simula a sessão: num sistema real, o backend sabia o cliente pelo login.
+
 **200**
 ```json
 {
@@ -70,20 +73,46 @@ Definição de um formulário. O frontend usa-a para desenhar o ecrã.
 
 **Campos**
 - `name`: nome da propriedade no pedido. É também o nome que o backend usa nos erros por campo.
-- `type`: `text`, `number`, `date` ou `select`.
+- `type`: `text`, `number`, `date`, `checkbox`, `select` ou `search-select` (um `select` com pesquisa).
+- As datas são sempre `yyyy-mm-dd` nos pedidos e nas respostas. O frontend mostra-as como `dd-mm-yyyy`. Um `checkbox` é enviado como `true` ou `false`.
 - `label`: texto mostrado ao utilizador.
 - `required`: se o campo é obrigatório.
 - `defaultValue` (opcional): valor inicial, sempre em texto. Num campo `date`, `today` significa a data local do browser.
-- `options` (opcional): opções fixas de um `select`, no formato `{ "value", "label" }`.
-- `optionsSource` (opcional): opções de um `select` que vêm de outro endpoint. `url` é o endereço, `valueKey` a propriedade com o valor a enviar e `labelKey` a propriedade com o texto a mostrar.
+- `options` (opcional): opções fixas de um `select` ou `search-select`, no formato `{ "value", "label" }`.
+- `optionsSource` (opcional): opções de um `select` ou `search-select` que vêm de outro endpoint. `url` é o endereço, `valueKey` a propriedade com o valor a enviar e `labelKey` a propriedade com o texto a mostrar.
 
 **404**: não existe um formulário com esse `id`.
+
+---
+
+## `GET /api/theme`
+
+Aspeto da aplicação para um cliente.
+
+**Query**
+- `client` (opcional): igual ao de `GET /api/forms/<id>`.
+
+**200**
+```json
+{
+  "customerName": "Lusiaves",
+  "logoUrl": "/lusiaves/lusiaves-logo.svg",
+  "iconUrl": "/lusiaves/lusiaves-icon.svg",
+  "cssVariables": { "--primary-main": "#c8140c", "--background-tab-line": "#c8140c" }
+}
+```
+
+- `cssVariables`: variáveis CSS de `src/styles.css` a substituir.
+
+Um cliente sem tema recebe `null`, e a aplicação fica com o aspeto normal.
 
 ---
 
 ## `POST /api/production-orders`
 
 Cria uma ordem de produção.
+
+Os campos que o endpoint não conhece, como os que só um cliente usa, são guardados em `customFields`. O backend ainda não os valida.
 
 **Pedido**
 ```json
@@ -98,7 +127,7 @@ Cria uma ordem de produção.
 
 **201 Created**
 ```json
-{ "id": "PO-00001", "productCode": "PRD-A", "quantity": 100, "productionDate": "2026-12-11", "createdAt": "2026-12-11T09:30:00.000Z" }
+{ "id": "PO-00001", "productCode": "PRD-A", "quantity": 100, "productionDate": "2026-12-11", "createdAt": "2026-12-11T09:30:00.000Z", "customFields": {} }
 ```
 
 **422 Unprocessable Entity**: erros de validação
@@ -128,6 +157,8 @@ Códigos de erro possíveis: `UNKNOWN_PRODUCT`, `INVALID_QUANTITY`, `MAX_CAPACIT
 
 Regista uma inspeção de qualidade.
 
+Os campos que o endpoint não conhece, como os que só um cliente usa, são guardados em `customFields`. O backend ainda não os valida.
+
 **Pedido**
 ```json
 { "productCode": "PRD-B", "result": "APPROVED", "inspectionDate": "2026-12-11" }
@@ -141,7 +172,7 @@ Regista uma inspeção de qualidade.
 
 **201 Created**
 ```json
-{ "id": "QI-00001", "productCode": "PRD-B", "result": "APPROVED", "inspectionDate": "2026-12-11", "createdAt": "2026-12-11T09:30:00.000Z" }
+{ "id": "QI-00001", "productCode": "PRD-B", "result": "APPROVED", "inspectionDate": "2026-12-11", "createdAt": "2026-12-11T09:30:00.000Z", "customFields": {} }
 ```
 
 **400 Bad Request**: erros de validação

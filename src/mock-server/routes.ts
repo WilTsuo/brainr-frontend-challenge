@@ -6,7 +6,8 @@
 // inconsistency of the backend and is not expected to change soon.
 
 import { db, nextId, todayIso, type InspectionResult } from './db';
-import { forms } from './forms';
+import { forms, getFormForClient } from './forms';
+import { getThemeForClient } from './themes';
 
 export interface MockResponse {
   status: number;
@@ -30,6 +31,11 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function asRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+}
+
+// Keeps the fields this endpoint does not know, such as the ones only some customers have.
+function getCustomFields(input: Record<string, unknown>, knownFields: string[]): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(input).filter(([name]) => !knownFields.includes(name)));
 }
 
 function productExists(code: unknown): boolean {
@@ -62,8 +68,17 @@ const listForms: Route = {
 const formRoutes: Route[] = forms.map((form) => ({
   method: 'GET',
   path: `/api/forms/${form.id}`,
-  handle: () => ({ status: 200, body: form }),
+  handle: ({ query }) => ({ status: 200, body: getFormForClient(form, query.get('client')) }),
 }));
+
+// ---------------------------------------------------------------------------
+// GET /api/theme
+// ---------------------------------------------------------------------------
+const getTheme: Route = {
+  method: 'GET',
+  path: '/api/theme',
+  handle: ({ query }) => ({ status: 200, body: getThemeForClient(query.get('client')) }),
+};
 
 // ---------------------------------------------------------------------------
 // POST /api/production-orders
@@ -132,6 +147,7 @@ const createProductionOrder: Route = {
       quantity: quantity as number,
       productionDate: productionDate as string,
       createdAt: new Date().toISOString(),
+      customFields: getCustomFields(input, ['productCode', 'quantity', 'productionDate']),
     };
     db.productionOrders.push(record);
     return { status: 201, body: record };
@@ -187,10 +203,11 @@ const createQualityInspection: Route = {
       result: input.result as InspectionResult,
       inspectionDate: inspectionDate as string,
       createdAt: new Date().toISOString(),
+      customFields: getCustomFields(input, ['productCode', 'result', 'inspectionDate']),
     };
     db.qualityInspections.push(record);
     return { status: 201, body: record };
   },
 };
 
-export const routes: Route[] = [listProducts, createProductionOrder, createQualityInspection, listForms, ...formRoutes];
+export const routes: Route[] = [listProducts, createProductionOrder, createQualityInspection, listForms, ...formRoutes, getTheme];

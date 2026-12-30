@@ -12,6 +12,7 @@ export interface ProductionOrderRecord {
   quantity: number;
   productionDate: string; // YYYY-MM-DD
   createdAt: string; // ISO timestamp
+  customFields: Record<string, unknown>;
 }
 
 export type InspectionResult = 'APPROVED' | 'REJECTED';
@@ -22,6 +23,7 @@ export interface QualityInspectionRecord {
   result: InspectionResult;
   inspectionDate: string; // YYYY-MM-DD
   createdAt: string; // ISO timestamp
+  customFields: Record<string, unknown>;
 }
 
 interface Db {
