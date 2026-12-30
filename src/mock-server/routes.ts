@@ -11,7 +11,7 @@ import { listBatches, listBatchOptions } from './batches/batches';
 import { clients } from './session/clients';
 import { endSession, getSessionClient, startSession } from './session/session';
 import { getTranslate, translateForm } from './forms/translations';
-import { asRecord, ISO_DATE } from './validation';
+import { asRecord, ISO_DATE, MAX_PLANT_CAPACITY } from './validation';
 import { isBatchOrdered, isBatchReceived, workflowRoutes } from './batches/workflow';
 
 export interface MockResponse {
@@ -122,8 +122,6 @@ const signOut: Route = {
 // POST /api/production-orders
 // Errors: 422 / 409 with { errors: [{ field, code, message }] }
 // ---------------------------------------------------------------------------
-const MAX_PLANT_CAPACITY = 5000;
-
 const createProductionOrder: Route = {
   method: 'POST',
   path: '/api/production-orders',

@@ -22,7 +22,7 @@ GET /api/forms/<id>  →  Zod verifica  →  registo escolhe o componente de cad
 
 **Um campo desconhecido não estraga o ecrã.** Se o backend enviar um tipo que esta versão não conhece, o resto continua a funcionar. Só bloqueio a gravação se esse campo for obrigatório.
 
-**As regras de negócio ficam no backend.** No frontend só verifico os obrigatórios e o formato da data. A mesma regra em dois sítios acaba por ficar diferente.
+**As regras de negócio ficam no backend.** No frontend só verifico os obrigatórios, o formato da data e os limites dos números, que vêm na definição (`min` e `max`). Assim, a pessoa é avisada antes de gravar, e a regra continua escrita num só sítio. O resto depende de dados que só o backend tem.
 
 **Erros junto do problema.** O erro de um campo aparece ao lado dele. O erro geral, como um conflito, abre num modal. Se o erro for de um campo que não está no ecrã, passa para o erro geral, porque de outra forma ninguém o via.
 

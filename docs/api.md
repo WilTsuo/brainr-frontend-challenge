@@ -98,7 +98,7 @@ O backend acrescenta os campos que só o cliente com sessão usa.
       "defaultValue": "PRD-A",
       "optionsSource": { "url": "/api/products", "valueKey": "code", "labelKey": "name" }
     },
-    { "name": "quantity", "type": "number", "label": "Quantity", "required": true, "defaultValue": "100", "size": "small" },
+    { "name": "quantity", "type": "number", "label": "Quantity", "required": true, "defaultValue": "100", "min": 1, "max": 5000, "size": "small" },
     { "name": "productionDate", "type": "date", "label": "Production date", "required": true, "defaultValue": "today", "size": "small" }
   ]
 }
@@ -117,6 +117,7 @@ O backend acrescenta os campos que só o cliente com sessão usa.
 - `required`: se o campo é obrigatório.
 - `defaultValue` (opcional): valor inicial, sempre em texto. Num campo `date`, `today` significa a data local do browser.
 - `section` (opcional): título do grupo a que o campo pertence. Os campos seguidos com a mesma secção aparecem juntos.
+- `min` e `max` (opcionais, só em `number`): limites que o frontend verifica antes de enviar. O endpoint volta a verificá-los.
 - `size` (opcional): `small` para um campo de valor curto, que pode partilhar a linha com outro, ou `full`, por defeito. É o frontend que decide como o mostra. Nunca se enviam pixels, colunas ou cores.
 - `options` (opcional): opções fixas de um `select` ou `search-select`, no formato `{ "value", "label" }`.
 - `fills` (opcional, em cada opção): valores para outros campos, quando essa opção é escolhida. Também pode vir nos itens de `optionsSource`.

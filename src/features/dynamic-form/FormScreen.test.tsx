@@ -1,12 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { toIsoDate } from '../../lib/date';
 import { getForm } from './api/formApi';
 import { FormScreen } from './FormScreen';
 
 afterEach(() => {
   window.history.replaceState(null, '', '/');
+  vi.restoreAllMocks();
 });
 
 const signIn = (clientId: string) => fetch('/api/session', { method: 'POST', body: JSON.stringify({ clientId }) });
@@ -100,13 +101,26 @@ describe('FormScreen', () => {
     expect(screen.getByLabelText('Bird type')).toHaveValue('');
   });
 
+  it('does not send a number outside the limits of the backend', async () => {
+    render(<FormScreen formId="production-order" />);
+    const quantity = await screen.findByLabelText('Quantity');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    await userEvent.clear(quantity);
+    await userEvent.type(quantity, '5001');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(quantity).toBeInvalid();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it('shows labels, buttons and errors in Portuguese', async () => {
     window.history.replaceState(null, '', '/?lang=pt');
     render(<FormScreen formId="production-order" />);
 
     const quantity = await screen.findByLabelText('Quantidade');
     await userEvent.clear(quantity);
-    await userEvent.type(quantity, '-5');
+    await userEvent.type(quantity, '2.5');
     await userEvent.click(screen.getByRole('button', { name: 'Gravar' }));
 
     expect(await screen.findByText('A quantidade tem de ser um número inteiro positivo.')).toBeInTheDocument();

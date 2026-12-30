@@ -45,7 +45,7 @@ src/
 
 **Frontend and backend**
 - They only talk through `fetch`. Never import from `src/mock-server` outside `src/main.tsx` and `src/test/setup.ts`.
-- Business rules live in the backend. The frontend shows its errors and does not repeat the rules.
+- Business rules live in the backend. The frontend shows its errors and does not repeat the rules. Simple limits, such as `min` and `max`, come in the form definition.
 - The backend sends meaning, such as `section` or `size: "small"`, and never pixels, columns or CSS classes. The exception is the theme of a customer, in `cssVariables`.
 - The customer comes from the session. Never write `if (customer === …)` in the frontend.
 - Form definitions are checked with Zod when they arrive. Do not trust a response without checking it.

@@ -1,3 +1,5 @@
+import { MAX_PLANT_CAPACITY } from '../validation';
+
 interface FieldDefinition {
   name: string;
   type: 'text' | 'number' | 'date' | 'checkbox' | 'select' | 'search-select';
@@ -5,6 +7,9 @@ interface FieldDefinition {
   required: boolean;
   // For date fields, "today" is resolved by the frontend when the form opens.
   defaultValue?: string;
+  // Limits of a number, so the user is warned before saving. The endpoint checks them again.
+  min?: number;
+  max?: number;
   // Meaning for the layout. How it looks is decided by the frontend.
   section?: string;
   size?: 'small' | 'full';
@@ -44,6 +49,8 @@ const productionOrderForm: FormDefinition = {
       label: 'Quantity',
       required: true,
       defaultValue: '100',
+      min: 1,
+      max: MAX_PLANT_CAPACITY,
       size: 'small',
     },
     {
@@ -181,12 +188,21 @@ const birdReceptionForm: FormDefinition = {
       section: 'Transport',
     },
     { ...birdTypeField, section: 'Birds' },
-    { name: 'birdCount', type: 'number', label: 'Number of birds', required: true, section: 'Birds', size: 'small' },
+    {
+      name: 'birdCount',
+      type: 'number',
+      label: 'Number of birds',
+      required: true,
+      min: 1,
+      section: 'Birds',
+      size: 'small',
+    },
     {
       name: 'averageWeight',
       type: 'number',
       label: 'Average live weight (kg)',
       required: true,
+      min: 0,
       section: 'Birds',
       size: 'small',
     },
@@ -195,11 +211,16 @@ const birdReceptionForm: FormDefinition = {
       type: 'number',
       label: 'Birds dead on arrival',
       required: false,
+      min: 0,
       section: 'Birds',
       size: 'small',
     },
   ],
 };
+
+function getPartField(name: string, label: string): FieldDefinition {
+  return { name, type: 'number', label, required: true, min: 0, section: 'Parts', size: 'small' };
+}
 
 const cuttingForm: FormDefinition = {
   schemaVersion: 1,
@@ -220,11 +241,11 @@ const cuttingForm: FormDefinition = {
         { value: 'NIGHT', label: 'Night' },
       ],
     },
-    { name: 'inputWeight', type: 'number', label: 'Weight that enters the line (kg)', required: true },
-    { name: 'breastWeight', type: 'number', label: 'Breast (kg)', required: true, section: 'Parts', size: 'small' },
-    { name: 'thighWeight', type: 'number', label: 'Thigh (kg)', required: true, section: 'Parts', size: 'small' },
-    { name: 'wingWeight', type: 'number', label: 'Wing (kg)', required: true, section: 'Parts', size: 'small' },
-    { name: 'filletWeight', type: 'number', label: 'Fillet (kg)', required: true, section: 'Parts', size: 'small' },
+    { name: 'inputWeight', type: 'number', label: 'Weight that enters the line (kg)', required: true, min: 0 },
+    getPartField('breastWeight', 'Breast (kg)'),
+    getPartField('thighWeight', 'Thigh (kg)'),
+    getPartField('wingWeight', 'Wing (kg)'),
+    getPartField('filletWeight', 'Fillet (kg)'),
   ],
 };
 
@@ -236,8 +257,24 @@ const dispatchForm: FormDefinition = {
   fields: [
     { ...getExistingBatchField('dispatch'), section: 'Order', size: 'small' },
     { ...customerField, section: 'Order', size: 'small' },
-    { name: 'palletCount', type: 'number', label: 'Number of pallets', required: true, section: 'Load', size: 'small' },
-    { name: 'netWeight', type: 'number', label: 'Net weight (kg)', required: true, section: 'Load', size: 'small' },
+    {
+      name: 'palletCount',
+      type: 'number',
+      label: 'Number of pallets',
+      required: true,
+      min: 1,
+      section: 'Load',
+      size: 'small',
+    },
+    {
+      name: 'netWeight',
+      type: 'number',
+      label: 'Net weight (kg)',
+      required: true,
+      min: 0,
+      section: 'Load',
+      size: 'small',
+    },
     {
       name: 'dispatchDate',
       type: 'date',
@@ -318,6 +355,7 @@ const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
         type: 'number',
         label: 'Days outdoors',
         required: false,
+        min: 0,
         section: 'Traceability',
         size: 'small',
       },

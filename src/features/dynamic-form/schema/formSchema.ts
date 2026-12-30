@@ -12,7 +12,12 @@ const baseField = z.object({
 });
 
 const textField = baseField.extend({ type: z.literal('text') });
-const numberField = baseField.extend({ type: z.literal('number') });
+const numberField = baseField.extend({
+  type: z.literal('number'),
+  // Limits that the browser checks before the form is sent.
+  min: z.number().optional(),
+  max: z.number().optional(),
+});
 const dateField = baseField.extend({ type: z.literal('date') });
 const checkboxField = baseField.extend({ type: z.literal('checkbox') });
 
