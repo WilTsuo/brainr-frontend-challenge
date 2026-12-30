@@ -1,0 +1,6 @@
+// Styles that several components repeat.
+
+@mixin focus-outline($offset) {
+  outline: 1px solid var(--action-focus);
+  outline-offset: $offset;
+}

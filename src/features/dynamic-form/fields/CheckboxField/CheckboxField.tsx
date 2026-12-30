@@ -1,6 +1,8 @@
 import { FieldError } from '../FieldError';
 import type { FieldProps } from '../props';
 import { useFieldInput } from '../useFieldInput';
+import '../field.scss';
+import './CheckboxField.scss';
 
 // Form values are text, so a checkbox is stored as 'true' or 'false'.
 export function CheckboxField(props: FieldProps) {

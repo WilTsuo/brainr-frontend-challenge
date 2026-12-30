@@ -1,0 +1,40 @@
+@use '../../../../mixins';
+
+.date-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  // Invisible, but it must stay on the page so the calendar opens next to the field.
+  .date-field-calendar {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.date-field-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-main);
+  width: var(--control-height);
+  height: var(--control-height);
+  background: none;
+  border: none;
+  border-radius: var(--corner-radius-medium);
+  cursor: pointer;
+
+  &:focus-visible {
+    @include mixins.focus-outline(-4px);
+  }
+}

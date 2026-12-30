@@ -1,0 +1,70 @@
+@use '../mixins';
+
+.layout {
+  min-height: 100vh;
+  background: var(--background-layout-base);
+}
+
+.shellbar {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--spacing-large);
+  background: var(--primary-main);
+}
+
+.shellbar-logo {
+  display: block;
+  height: var(--shellbar-logo-height);
+  background: var(--shellbar-logo-background);
+  border-radius: var(--shellbar-logo-radius);
+  width: auto;
+}
+
+.tabs {
+  display: flex;
+  padding: 0 var(--spacing-large);
+  background: var(--background-layout-base);
+  border-bottom: 1px solid var(--borders-tabs);
+}
+
+.tab {
+  position: relative;
+  font: inherit;
+  color: var(--text-main);
+  background: none;
+  border: none;
+  padding: var(--spacing-short);
+  cursor: pointer;
+
+  &:hover:not(.active) {
+    color: var(--background-tab-line);
+  }
+
+  &.active {
+    color: var(--background-tab-line);
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -1px;
+      width: 30px;
+      height: 3px;
+      transform: translateX(-50%);
+      border-radius: var(--corner-radius-soft) var(--corner-radius-soft) 0 0;
+      background: var(--background-tab-line);
+    }
+  }
+
+  &:focus-visible {
+    @include mixins.focus-outline(-4px);
+    border-radius: var(--corner-radius-medium);
+  }
+}
+
+.content {
+  max-width: 560px;
+  margin: var(--spacing-medium) auto;
+  padding: 0 var(--spacing-short);
+}

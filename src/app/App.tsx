@@ -3,6 +3,7 @@ import { getFormList } from '../features/dynamic-form/api/formApi';
 import { FormScreen } from '../features/dynamic-form/FormScreen';
 import type { FormSummary } from '../features/dynamic-form/schema/formSchema';
 import { getTheme, type Theme } from './theme';
+import './App.scss';
 
 export function App() {
   const [forms, setForms] = useState<FormSummary[]>([]);

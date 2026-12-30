@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent } from 'react';
 import { FieldLayout } from '../FieldLayout';
 import type { FieldProps } from '../props';
 import { useFieldInput } from '../useFieldInput';
+import './SearchSelectField.scss';
 
 // A select that filters its options while the user types. Follows the WAI-ARIA combobox pattern.
 export function SearchSelectField(props: FieldProps) {

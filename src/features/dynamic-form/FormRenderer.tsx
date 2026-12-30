@@ -2,6 +2,7 @@ import type { FormEvent } from 'react';
 import { fieldRegistry } from './fields/fieldRegistry';
 import type { FormSchema } from './schema/formSchema';
 import { useSchemaForm } from './state/useSchemaForm';
+import './FormRenderer.scss';
 
 interface FormRendererProps {
   form: FormSchema;

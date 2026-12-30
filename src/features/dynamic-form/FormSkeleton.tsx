@@ -1,3 +1,5 @@
+import './FormSkeleton.scss';
+
 // Shown while the form definition loads, so the page does not jump when it arrives.
 export function FormSkeleton() {
   return (

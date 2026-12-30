@@ -1,0 +1,16 @@
+// Shared by every field: the space between label, input and error.
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-tiny);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--semantic-negative-main);
+}
+
+.card [aria-invalid='true'] {
+  border-color: var(--borders-form-error);
+}

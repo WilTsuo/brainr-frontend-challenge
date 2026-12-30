@@ -1,0 +1,32 @@
+.search-select {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-select-list {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--spacing-tiny));
+  left: 0;
+  right: 0;
+  max-height: 200px;
+  margin: 0;
+  padding: var(--spacing-tiny);
+  overflow-y: auto;
+  list-style: none;
+  background: var(--background-layout-content);
+  border: 1px solid var(--borders-form-default);
+  border-radius: var(--corner-radius-medium);
+
+  li {
+    padding: var(--spacing-x-short);
+    border-radius: var(--corner-radius-soft);
+    cursor: pointer;
+
+    &:hover,
+    &[aria-selected='true'] {
+      background: var(--action-lightest);
+    }
+  }
+}

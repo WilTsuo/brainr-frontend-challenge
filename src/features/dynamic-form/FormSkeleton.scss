@@ -1,0 +1,21 @@
+.skeleton {
+  height: var(--control-height);
+  background: var(--borders-card);
+  border-radius: var(--corner-radius-medium);
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.skeleton-title {
+  width: 40%;
+  height: var(--line-height-20);
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

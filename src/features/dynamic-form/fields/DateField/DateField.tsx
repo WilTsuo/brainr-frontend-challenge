@@ -3,6 +3,7 @@ import { formatDate, isIsoDate, parseDate } from '../../../../lib/date';
 import { FieldLayout } from '../FieldLayout';
 import type { FieldProps } from '../props';
 import { useFieldInput } from '../useFieldInput';
+import './DateField.scss';
 
 // A native date input follows the language of the browser, which can put the month first.
 // The text input always shows dd-mm-yyyy, and the native one is only used for its calendar.

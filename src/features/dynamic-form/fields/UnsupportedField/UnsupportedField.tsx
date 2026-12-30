@@ -1,4 +1,5 @@
 import type { FieldProps } from '../props';
+import './UnsupportedField.scss';
 
 export function UnsupportedField({ field }: FieldProps) {
   return (
