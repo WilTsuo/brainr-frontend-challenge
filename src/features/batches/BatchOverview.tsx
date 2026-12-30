@@ -24,7 +24,7 @@ export function BatchOverview() {
   const formatWeight = (weight: number) => (weight > 0 ? `${weight} kg` : '–');
 
   return (
-    <section className="card">
+    <section className="card batch-overview">
       <h2>{getText('batches')}</h2>
 
       <ul className="batch-stages">

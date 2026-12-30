@@ -84,3 +84,8 @@
   margin: var(--spacing-medium) auto;
   padding: 0 var(--spacing-short);
 }
+
+// Screens with a table need more room than a form.
+.content-wide {
+  max-width: 1100px;
+}

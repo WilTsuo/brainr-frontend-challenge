@@ -60,7 +60,7 @@ export function Workspace({ client, onSignOut }: WorkspaceProps) {
         ))}
       </nav>
 
-      <main className="content">
+      <main className={activeId === BATCHES_ID ? 'content content-wide' : 'content'}>
         {hasFailed && <p role="alert">{getText('formsNotLoaded')}</p>}
         {activeId === BATCHES_ID && <BatchOverview />}
         {activeId && activeId !== BATCHES_ID && <FormScreen key={activeId} formId={activeId} cache={cache} />}
