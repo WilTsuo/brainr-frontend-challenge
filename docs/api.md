@@ -234,11 +234,20 @@ O estado de cada lote do cliente, do mais recente para o mais antigo. **403** se
 ```json
 {
   "stages": [{ "id": "DISPATCHED", "label": "Dispatched", "progress": 4, "count": 1 }],
-  "batches": [{ "batchNumber": "L-101", "stageId": "DISPATCHED", "receivedWeight": 10000, "dispatchedWeight": 7200 }]
+  "batches": [
+    {
+      "batchNumber": "L-101",
+      "stageId": "DISPATCHED",
+      "receivedWeight": 10000,
+      "dispatchedWeight": 7200,
+      "steps": [{ "id": "PO-00001", "label": "Ordered", "createdAt": "2026-01-05T07:00:00.000Z", "detail": "" }]
+    }
+  ]
 }
 ```
 
 - `stages`: todas as etapas, com o número de lotes em cada uma: `ORDERED`, `RECEIVED`, `REJECTED`, `APPROVED` e `DISPATCHED`.
+- `steps`: tudo o que aconteceu ao lote, por ordem. `detail` é o peso ou o resultado.
 - `progress`: de 1 a 4. Os pesos são em quilos.
 
 ---

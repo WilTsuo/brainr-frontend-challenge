@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, parseDate } from './date';
+import { formatDate, formatDateTime, parseDate } from './date';
 
 describe('formatDate', () => {
   it('shows the day first', () => {
@@ -18,5 +18,11 @@ describe('parseDate', () => {
 
   it.each(['31-02-2026', '12-30-2026', '30-12-26', ''])('rejects "%s"', (text) => {
     expect(parseDate(text)).toBeNull();
+  });
+});
+
+describe('formatDateTime', () => {
+  it('shows the local time after the date', () => {
+    expect(formatDateTime(new Date(2026, 11, 30, 9, 5).toISOString())).toBe('30/12/2026 09:05');
   });
 });

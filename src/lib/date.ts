@@ -28,3 +28,11 @@ export function parseDate(text: string): string | null {
   const date = new Date(Number(year), Number(month) - 1, Number(day));
   return toIsoDate(date) === isoDate ? isoDate : null;
 }
+
+// The moment in the time zone of the browser, as dd/mm/yyyy hh:mm.
+export function formatDateTime(isoDateTime: string): string {
+  const date = new Date(isoDateTime);
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${formatDate(toIsoDate(date))} ${hours}:${minutes}`;
+}

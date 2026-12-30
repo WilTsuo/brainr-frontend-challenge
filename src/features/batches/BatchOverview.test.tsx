@@ -1,10 +1,29 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { BatchOverview } from './BatchOverview';
 
 describe('BatchOverview', () => {
-  it('shows the stage and the weight of each batch', async () => {
+  beforeEach(async () => {
     await fetch('/api/session', { method: 'POST', body: JSON.stringify({ clientId: 'lusiaves' }) });
+  });
+
+  it('shows and hides the steps of a batch', async () => {
+    render(<BatchOverview />);
+    const button = await screen.findByRole('button', { name: 'L-103' });
+
+    await userEvent.click(button);
+    expect(within(screen.getByRole('table')).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/^Ordered/),
+      expect.stringMatching(/^Received4200 kg/),
+      expect.stringMatching(/^InspectedRejected/),
+    ]);
+
+    await userEvent.click(button);
+    expect(within(screen.getByRole('table')).queryByRole('listitem')).not.toBeInTheDocument();
+  });
+
+  it('shows the stage and the weight of each batch', async () => {
     render(<BatchOverview />);
 
     const row = await screen.findByRole('row', { name: /L-101/ });

@@ -5,7 +5,7 @@ import { clients } from './clients';
 import { getDb } from './db';
 import type { Route } from './routes';
 import { getSessionClient } from './session';
-import { getTranslate } from './translations';
+import { getTranslate, type Translate } from './translations';
 import { getDispatchedWeight, getReceivedWeight, isBatchApproved, isBatchReceived } from './workflow';
 
 const STAGES = [
@@ -25,6 +25,35 @@ function getStageId(batchNumber: unknown): StageId {
   return isBatchReceived(batchNumber) ? 'RECEIVED' : 'ORDERED';
 }
 
+// Everything that happened to a batch, in order.
+function getSteps(batchNumber: string, translate: Translate) {
+  const { productionOrders, birdReceptions, cuttings, qualityInspections, dispatches } = getDb();
+  const isOrderOfBatch = (record: { customFields: Record<string, unknown> }) =>
+    record.customFields.batchNumber === batchNumber;
+  const isStepOfBatch = (record: { batchNumber: string }) => record.batchNumber === batchNumber;
+
+  return [
+    ...productionOrders.filter(isOrderOfBatch).map(({ id, createdAt }) => ({ id, label: 'Ordered', createdAt, detail: '' })),
+    ...birdReceptions
+      .filter(isStepOfBatch)
+      .map(({ id, createdAt }) => ({ id, label: 'Received', createdAt, detail: `${getReceivedWeight(batchNumber)} kg` })),
+    ...cuttings
+      .filter(isStepOfBatch)
+      .map(({ id, createdAt, data }) => ({ id, label: 'Cut', createdAt, detail: `${Number(data.inputWeight)} kg` })),
+    ...qualityInspections.filter(isOrderOfBatch).map(({ id, createdAt, result }) => ({
+      id,
+      label: 'Inspected',
+      createdAt,
+      detail: translate(result === 'APPROVED' ? 'Approved' : 'Rejected'),
+    })),
+    ...dispatches
+      .filter(isStepOfBatch)
+      .map(({ id, createdAt, data }) => ({ id, label: 'Dispatched', createdAt, detail: `${Number(data.netWeight)} kg` })),
+  ]
+    .map((step) => ({ ...step, label: translate(step.label) }))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
 export const listBatches: Route = {
   method: 'GET',
   path: '/api/batches',
@@ -41,6 +70,7 @@ export const listBatches: Route = {
         stageId: getStageId(batchNumber),
         receivedWeight: getReceivedWeight(batchNumber),
         dispatchedWeight: getDispatchedWeight(batchNumber),
+        steps: getSteps(batchNumber, translate),
       }))
       // The newest first.
       .reverse();

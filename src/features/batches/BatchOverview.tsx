@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { getText } from '../../lib/texts';
 import { getOverview, type Overview } from './batchesApi';
+import { BatchSteps } from './BatchSteps';
 import './BatchOverview.scss';
 
 const LAST_STEP = 4;
@@ -9,6 +10,7 @@ const LAST_STEP = 4;
 export function BatchOverview() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
+  const [openBatch, setOpenBatch] = useState<string | null>(null);
 
   useEffect(() => {
     getOverview()
@@ -45,18 +47,37 @@ export function BatchOverview() {
             </tr>
           </thead>
           <tbody>
-            {overview.batches.map(({ batchNumber, stageId, receivedWeight, dispatchedWeight }) => {
+            {overview.batches.map(({ batchNumber, stageId, receivedWeight, dispatchedWeight, steps }) => {
               const stage = overview.stages.find(({ id }) => id === stageId);
+              const isOpen = batchNumber === openBatch;
               return (
-                <tr key={batchNumber}>
-                  <th scope="row">{batchNumber}</th>
-                  <td>
-                    {stage?.label ?? stageId}
-                    <progress value={stage?.progress ?? 0} max={LAST_STEP} aria-label={getText('stage')} />
-                  </td>
-                  <td>{formatWeight(receivedWeight)}</td>
-                  <td>{formatWeight(dispatchedWeight)}</td>
-                </tr>
+                <Fragment key={batchNumber}>
+                  <tr>
+                    <th scope="row">
+                      <button
+                        type="button"
+                        className="batch-toggle"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenBatch(isOpen ? null : batchNumber)}
+                      >
+                        {batchNumber}
+                      </button>
+                    </th>
+                    <td>
+                      {stage?.label ?? stageId}
+                      <progress value={stage?.progress ?? 0} max={LAST_STEP} aria-label={getText('stage')} />
+                    </td>
+                    <td>{formatWeight(receivedWeight)}</td>
+                    <td>{formatWeight(dispatchedWeight)}</td>
+                  </tr>
+                  {isOpen && (
+                    <tr>
+                      <td colSpan={4}>
+                        <BatchSteps steps={steps} />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>

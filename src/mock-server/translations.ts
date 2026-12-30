@@ -51,6 +51,8 @@ const portuguese: Record<string, string> = {
   Ordered: 'Encomendado',
   Received: 'Recebido',
   Dispatched: 'Expedido',
+  Cut: 'Cortado',
+  Inspected: 'Inspecionado',
 
   // Sections
   Transport: 'Transporte',

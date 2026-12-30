@@ -10,11 +10,13 @@ const overviewSchema = z.object({
       stageId: z.string(),
       receivedWeight: z.number(),
       dispatchedWeight: z.number(),
+      steps: z.array(z.object({ id: z.string(), label: z.string(), createdAt: z.string(), detail: z.string() })),
     }),
   ),
 });
 
 export type Overview = z.infer<typeof overviewSchema>;
+export type BatchStep = Overview['batches'][number]['steps'][number];
 
 export async function getOverview(): Promise<Overview> {
   return overviewSchema.parse(await getJson(withLanguage('/api/batches'), 'Could not load the batches.'));

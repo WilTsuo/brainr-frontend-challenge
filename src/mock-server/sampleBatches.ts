@@ -9,26 +9,42 @@ const samples = [
   { batchNumber: 'L-105' },
 ] as const;
 
-const createdAt = '2026-01-05T08:00:00.000Z';
 const date = '2026-01-05';
+const getTime = (hour: string) => `${date}T${hour}:00:00.000Z`;
 
 export function addSampleBatches(db: Db): void {
   samples.forEach((sample, index) => {
     const { batchNumber } = sample;
-    const id = `SAMPLE-${index + 1}`;
+    const getId = (prefix: string) => `${prefix}-SAMPLE-${index + 1}`;
     const customFields = { batchNumber };
 
-    db.productionOrders.push({ id, productCode: 'PRD-A', quantity: 100, productionDate: date, createdAt, customFields });
+    db.productionOrders.push({
+      id: getId('PO'),
+      productCode: 'PRD-A',
+      quantity: 100,
+      productionDate: date,
+      createdAt: getTime('07'),
+      customFields,
+    });
     if ('birdCount' in sample) {
       const { birdCount, averageWeight } = sample;
-      db.birdReceptions.push({ id, batchNumber, data: { birdCount, averageWeight }, createdAt });
+      const data = { birdCount, averageWeight };
+      db.birdReceptions.push({ id: getId('BR'), batchNumber, data, createdAt: getTime('09') });
     }
     if ('result' in sample) {
       const { result } = sample;
-      db.qualityInspections.push({ id, productCode: 'PRD-A', result, inspectionDate: date, createdAt, customFields });
+      db.qualityInspections.push({
+        id: getId('QI'),
+        productCode: 'PRD-A',
+        result,
+        inspectionDate: date,
+        createdAt: getTime('14'),
+        customFields,
+      });
     }
     if ('netWeight' in sample) {
-      db.dispatches.push({ id, batchNumber, data: { netWeight: sample.netWeight }, createdAt });
+      const data = { netWeight: sample.netWeight };
+      db.dispatches.push({ id: getId('DP'), batchNumber, data, createdAt: getTime('17') });
     }
   });
 }

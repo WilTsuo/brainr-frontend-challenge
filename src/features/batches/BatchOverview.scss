@@ -1,3 +1,5 @@
+@use '../../mixins';
+
 .batch-stages {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
@@ -49,5 +51,66 @@
     height: 6px;
     margin-top: var(--spacing-tiny);
     accent-color: var(--semantic-positive-main);
+  }
+}
+
+.batch-toggle {
+  min-height: var(--control-height);
+  padding: 0;
+  font: inherit;
+  color: var(--action-main);
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &::before {
+    content: '▸ ' / '';
+    display: inline-block;
+    width: 16px;
+  }
+
+  &[aria-expanded='true']::before {
+    content: '▾ ' / '';
+  }
+
+  &:focus-visible {
+    @include mixins.focus-outline(2px);
+  }
+}
+
+.batch-steps {
+  margin: 0;
+  padding: var(--spacing-x-short) 0 0 var(--spacing-short);
+  list-style: none;
+
+  // The line that joins the steps, with a dot on each one.
+  li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--spacing-x-short);
+    padding: 0 0 var(--spacing-short) var(--spacing-short);
+    border-left: 2px solid var(--semantic-positive-main);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: -7px;
+      width: 12px;
+      height: 12px;
+      background: var(--semantic-positive-main);
+      border-radius: 50%;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+      border-left-color: transparent;
+    }
+  }
+
+  time {
+    margin-left: auto;
+    color: var(--text-secondary);
   }
 }
