@@ -1,6 +1,6 @@
 # Guidelines for this project
 
-For everyone who works in this codebase, people and AI tools alike. The API contract is in [`docs/api.md`](docs/api.md).
+For everyone who works in this codebase, people and AI tools alike. The API contract is in [`docs/api.md`](docs/api.md). The reasons behind the design are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## The idea
 
@@ -52,7 +52,7 @@ src/
 - A field type that the frontend does not know must not break the form.
 
 **Code**
-- Code, comments and commit messages in English. `docs/api.md` is in Portuguese.
+- Code, comments and commit messages in English. The files in `docs` are in Portuguese.
 - Write a comment to explain why, not what.
 - Keep it simple. Share code when it is really repeated, not in case it is needed later.
 - Do not add a library without agreeing on it first.
