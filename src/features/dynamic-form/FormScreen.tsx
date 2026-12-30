@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getForm } from './api/formApi';
 import { FormRenderer } from './FormRenderer';
 import type { FormSchema } from './formSchema';
+import { FormSkeleton } from './FormSkeleton';
 
 interface FormScreenProps {
   formId: string;
@@ -30,7 +31,7 @@ export function FormScreen({ formId }: FormScreenProps) {
     return <p role="alert">This form could not be loaded. Please try again later.</p>;
   }
   if (form === null) {
-    return <p>Loading…</p>;
+    return <FormSkeleton />;
   }
   return <FormRenderer form={form} />;
 }

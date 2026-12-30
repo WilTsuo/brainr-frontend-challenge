@@ -1,11 +1,10 @@
-import { useState } from "react";
-import { ProductionOrderForm } from "../features/production-order/ProductionOrderForm";
-import { QualityInspectionForm } from "../features/quality-inspection/QualityInspectionForm";
+import { useState } from 'react';
+import { FormScreen } from '../features/dynamic-form/FormScreen';
 
-type Screen = "production-order" | "quality-inspection";
+type Screen = 'production-order' | 'quality-inspection';
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>("production-order");
+  const [screen, setScreen] = useState<Screen>('production-order');
 
   return (
     <div className="layout">
@@ -16,23 +15,22 @@ export function App() {
       <nav className="tabs">
         <button
           type="button"
-          className={screen === "production-order" ? "tab active" : "tab"}
-          onClick={() => setScreen("production-order")}
+          className={screen === 'production-order' ? 'tab active' : 'tab'}
+          onClick={() => setScreen('production-order')}
         >
           Production Order
         </button>
         <button
           type="button"
-          className={screen === "quality-inspection" ? "tab active" : "tab"}
-          onClick={() => setScreen("quality-inspection")}
+          className={screen === 'quality-inspection' ? 'tab active' : 'tab'}
+          onClick={() => setScreen('quality-inspection')}
         >
           Quality Inspection
         </button>
       </nav>
 
       <main className="content">
-        {screen === "production-order" && <ProductionOrderForm />}
-        {screen === "quality-inspection" && <QualityInspectionForm />}
+        <FormScreen key={screen} formId={screen} />
       </main>
     </div>
   );
