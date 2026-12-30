@@ -29,5 +29,14 @@ export function useSchemaForm(form: FormSchema) {
     }
   }
 
-  return { state, changeField, submit };
+  // After a save, the form is ready for the next record.
+  function reset() {
+    dispatch({ type: 'reset', values: getInitialValues(form) });
+  }
+
+  function dismissError() {
+    dispatch({ type: 'dismissError' });
+  }
+
+  return { state, changeField, submit, reset, dismissError };
 }

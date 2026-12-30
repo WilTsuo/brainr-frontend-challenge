@@ -17,7 +17,8 @@ describe('App', () => {
   it('can also switch with the list of narrow screens', async () => {
     render(<App />);
 
-    await userEvent.selectOptions(await screen.findByLabelText('Screen'), 'Quality Inspection');
+    await screen.findByRole('option', { name: 'Quality Inspection' });
+    await userEvent.selectOptions(screen.getByLabelText('Screen'), 'Quality Inspection');
 
     expect(await screen.findByRole('heading', { name: 'Quality Inspection' })).toBeInTheDocument();
   });

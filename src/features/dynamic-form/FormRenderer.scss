@@ -62,15 +62,3 @@
     }
   }
 }
-
-.form-message {
-  margin: 0;
-  padding: var(--spacing-x-short) var(--spacing-short);
-  border-left: 4px solid;
-  border-radius: var(--corner-radius-soft);
-}
-
-.form-message-error {
-  background: var(--semantic-negative-light);
-  border-color: var(--semantic-negative-main);
-}

@@ -2,6 +2,7 @@ import type { FormEvent } from 'react';
 import { getText } from '../../lib/texts';
 import { fieldRegistry } from './fields/fieldRegistry';
 import type { FormSchema } from './schema/formSchema';
+import { MessageDialog } from './MessageDialog';
 import { SavedSummary } from './SavedSummary';
 import { getSections } from './schema/formSections';
 import { useSchemaForm } from './state/useSchemaForm';
@@ -12,7 +13,7 @@ interface FormRendererProps {
 }
 
 export function FormRenderer({ form }: FormRendererProps) {
-  const { state, changeField, submit } = useSchemaForm(form);
+  const { state, changeField, submit, reset, dismissError } = useSchemaForm(form);
   const isSaving = state.status === 'saving';
   // A required field that cannot be displayed can never be filled in.
   const isBlocked = form.fields.some((field) => field.type === 'unsupported' && field.required);
@@ -53,11 +54,13 @@ export function FormRenderer({ form }: FormRendererProps) {
       </button>
 
       {state.formError && (
-        <p className="form-message form-message-error" role="alert">
-          {state.formError}
-        </p>
+        <MessageDialog type="error" title={getText('notSaved')} onClose={dismissError}>
+          <p>{state.formError}</p>
+        </MessageDialog>
       )}
-      {state.status === 'saved' && <SavedSummary form={form} values={state.values} saved={state.saved} />}
+      {state.status === 'saved' && (
+        <SavedSummary form={form} values={state.values} saved={state.saved} onClose={reset} />
+      )}
     </form>
   );
 }

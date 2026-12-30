@@ -12,6 +12,8 @@ export type FormAction =
   | { type: 'change'; name: string; value: string; fills?: Record<string, string> }
   | { type: 'submit' }
   | { type: 'success'; saved?: SavedRecord }
+  | { type: 'reset'; values: Record<string, string> }
+  | { type: 'dismissError' }
   | { type: 'failure'; errors: FormErrors };
 
 export function formReducer(state: FormState, action: FormAction): FormState {
@@ -33,6 +35,10 @@ export function formReducer(state: FormState, action: FormAction): FormState {
       return { ...state, fieldErrors: {}, formError: null, status: 'saving' };
     case 'success':
       return { ...state, status: 'saved', saved: action.saved };
+    case 'reset':
+      return { values: action.values, fieldErrors: {}, formError: null, status: 'idle' };
+    case 'dismissError':
+      return { ...state, formError: null };
     case 'failure':
       return { ...state, ...action.errors, status: 'idle' };
   }

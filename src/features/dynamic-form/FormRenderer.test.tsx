@@ -30,28 +30,39 @@ describe('FormRenderer', () => {
     expect(result).toHaveValue('MAYBE');
   });
 
-  it('shows what was saved, and hides it when something changes', async () => {
+  it('shows what was saved in a dialog, and clears the form when it closes', async () => {
     render(<FormRenderer form={formSchema.parse(inspection)} />);
+    await userEvent.type(screen.getByLabelText('Product'), '{Backspace}A');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Saved');
+    expect(await screen.findByRole('dialog', { name: 'Saved' })).toBeInTheDocument();
     expect(screen.getAllByRole('definition').map((item) => item.textContent)).toEqual([
       expect.stringMatching(/^QI-\d+$/),
-      'PRD-B',
+      'PRD-A',
       'APPROVED',
       formatDate(toIsoDate(new Date())),
     ]);
 
-    await userEvent.type(screen.getByLabelText('Result'), 'X');
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Product')).toHaveValue('PRD-B');
   });
 
-  it('shows a conflict as a form error', async () => {
+  it('shows a conflict in a dialog and keeps the values', async () => {
     render(<FormRenderer form={formSchema.parse(inspection)} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await screen.findByText('Saved');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('already has an inspection');
+    const product = screen.getByLabelText('Product');
+
+    for (const dialog of ['dialog', 'alertdialog']) {
+      await userEvent.type(product, '{Backspace}A');
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+      await screen.findByRole(dialog);
+      if (dialog === 'dialog') await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    }
+
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('already has an inspection');
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(product).toHaveValue('PRD-A');
   });
 
   it('shows an error about a field that is not in the form', async () => {
@@ -60,7 +71,7 @@ describe('FormRenderer', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Inspection date is required.');
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Inspection date is required.');
   });
 
   it('blocks saving when a required field cannot be displayed', () => {
