@@ -40,6 +40,9 @@ describe('App', () => {
     await fetch('/api/session', { method: 'DELETE' });
     render(<App />);
     await userEvent.click(await screen.findByRole('button', { name: /Lusiaves/ }));
+    // The batches come first for the customers that have them.
+    expect(await screen.findByRole('heading', { name: 'Batches' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Production Order' }));
     await screen.findByLabelText('Batch number');
 
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));

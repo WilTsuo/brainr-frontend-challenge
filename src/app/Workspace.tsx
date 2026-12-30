@@ -29,10 +29,10 @@ export function Workspace({ client, onSignOut }: WorkspaceProps) {
 
   // Added once the forms are known, so the tabs do not move.
   const hasBatchesTab = client.hasBatches && forms.length > 0;
-  const tabs = hasBatchesTab ? [...forms, { id: BATCHES_ID, title: getText('batches') }] : forms;
+  const tabs = hasBatchesTab ? [{ id: BATCHES_ID, title: getText('batches') }, ...forms] : forms;
 
-  // The first form is shown until the user picks another one.
-  const activeId = selectedId ?? forms[0]?.id;
+  // The first tab is shown until the user picks another one.
+  const activeId = selectedId ?? tabs[0]?.id;
 
   return (
     <div className="layout" style={client.cssVariables as CSSProperties}>
