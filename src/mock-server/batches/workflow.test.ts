@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { todayIso } from './db';
-import { startSession } from './session';
+import { todayIso } from '../db';
+import { startSession } from '../session/session';
 
 beforeEach(() => {
   startSession('lusiaves');

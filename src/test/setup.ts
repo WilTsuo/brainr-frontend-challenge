@@ -3,7 +3,7 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 import { installMockServer } from '../mock-server/install';
 import { resetDb } from '../mock-server/db';
-import { startSession } from '../mock-server/session';
+import { startSession } from '../mock-server/session/session';
 
 installMockServer({ latencyMs: 0 });
 

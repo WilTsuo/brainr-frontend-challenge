@@ -1,4 +1,4 @@
-import type { Db } from './db';
+import type { Db } from '../db';
 
 // Batches in different stages, so the overview of a poultry customer does not start empty.
 const samples = [

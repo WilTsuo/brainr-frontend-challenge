@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { todayIso } from './db';
+import { todayIso } from '../db';
 
 const post = (path: string, body: unknown) => fetch(path, { method: 'POST', body: JSON.stringify(body) });
 const signIn = (clientId: string) => post('/api/session', { clientId });

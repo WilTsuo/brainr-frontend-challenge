@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { startSession } from './session';
+import { startSession } from '../session/session';
 
 const getBatches = async () => (await fetch('/api/batches')).json();
 

@@ -2,7 +2,7 @@ import type { FormEvent } from 'react';
 import { getText } from '../../lib/texts';
 import { fieldRegistry } from './fields/fieldRegistry';
 import type { FormSchema } from './schema/formSchema';
-import { MessageDialog } from './MessageDialog';
+import { MessageDialog } from '../../components/MessageDialog';
 import { SavedSummary } from './SavedSummary';
 import { getSections } from './schema/formSections';
 import { useSchemaForm } from './state/useSchemaForm';

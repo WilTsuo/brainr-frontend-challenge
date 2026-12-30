@@ -2,9 +2,9 @@
 // Each customer has its own, so one can never read or change the data of another.
 // Data is lost on page reload.
 
-import { clients } from './clients';
-import { addSampleBatches } from './sampleBatches';
-import { getSessionClient } from './session';
+import { clients } from './session/clients';
+import { addSampleBatches } from './batches/sampleBatches';
+import { getSessionClient } from './session/session';
 
 export interface Product {
   code: string;

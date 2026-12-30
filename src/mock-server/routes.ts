@@ -6,13 +6,13 @@
 // inconsistency of the backend and is not expected to change soon.
 
 import { getDb, nextId, todayIso, type InspectionResult } from './db';
-import { forms, getFormsForClient } from './forms';
-import { listBatches, listBatchOptions } from './batches';
-import { clients } from './clients';
-import { endSession, getSessionClient, startSession } from './session';
-import { getTranslate, translateForm } from './translations';
+import { forms, getFormsForClient } from './forms/forms';
+import { listBatches, listBatchOptions } from './batches/batches';
+import { clients } from './session/clients';
+import { endSession, getSessionClient, startSession } from './session/session';
+import { getTranslate, translateForm } from './forms/translations';
 import { asRecord, ISO_DATE } from './validation';
-import { isBatchOrdered, isBatchReceived, workflowRoutes } from './workflow';
+import { isBatchOrdered, isBatchReceived, workflowRoutes } from './batches/workflow';
 
 export interface MockResponse {
   status: number;

@@ -1,10 +1,10 @@
 // Rules that keep the steps of a batch in order: order, reception, inspection and dispatch.
 // The contract is documented in docs/api.md.
 
-import { getDb, nextId, todayIso } from './db';
-import type { MockResponse, Route } from './routes';
-import { getTranslate, type Translate } from './translations';
-import { asRecord, ISO_DATE } from './validation';
+import { getDb, nextId, todayIso } from '../db';
+import type { MockResponse, Route } from '../routes';
+import { getTranslate, type Translate } from '../forms/translations';
+import { asRecord, ISO_DATE } from '../validation';
 
 export function isBatchOrdered(batchNumber: unknown): boolean {
   return getDb().productionOrders.some((order) => order.customFields.batchNumber === batchNumber);

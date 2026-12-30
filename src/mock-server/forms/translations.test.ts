@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FormDefinition } from './forms';
-import { startSession } from './session';
+import { startSession } from '../session/session';
 
 async function get<T>(url: string): Promise<T> {
   return (await (await fetch(url)).json()) as T;

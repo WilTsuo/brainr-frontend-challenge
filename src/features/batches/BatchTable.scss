@@ -1,0 +1,60 @@
+@use '../../mixins';
+
+// Scrolls inside the card on a phone, instead of making the page wider.
+.batch-table {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: var(--spacing-short) var(--spacing-x-short);
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--borders-card);
+  }
+
+  // Weights line up on the right, so they are easy to compare.
+  :is(th, td):nth-child(n + 3) {
+    text-align: right;
+  }
+
+  progress {
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin-top: var(--spacing-tiny);
+    accent-color: var(--semantic-positive-main);
+  }
+
+  .batch-rejected {
+    accent-color: var(--semantic-negative-main);
+  }
+}
+
+.batch-toggle {
+  min-height: var(--control-height);
+  padding: 0;
+  font: inherit;
+  color: var(--action-main);
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &::before {
+    content: '▸ ' / '';
+    display: inline-block;
+    width: 16px;
+  }
+
+  &[aria-expanded='true']::before {
+    content: '▾ ' / '';
+  }
+
+  &:focus-visible {
+    @include mixins.focus-outline(2px);
+  }
+}

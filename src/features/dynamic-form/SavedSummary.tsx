@@ -1,6 +1,6 @@
 import { getText } from '../../lib/texts';
 import type { SavedRecord } from './api/formApi';
-import { MessageDialog } from './MessageDialog';
+import { MessageDialog } from '../../components/MessageDialog';
 import type { FormSchema } from './schema/formSchema';
 import { getDisplayValue } from './schema/formValues';
 import './SavedSummary.scss';

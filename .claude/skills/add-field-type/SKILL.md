@@ -7,7 +7,7 @@ description: Add a new field type (component) to the dynamic forms, following th
 
 Work in `src/features/dynamic-form`. Read `fields/props.ts`, `fields/useFieldInput.ts` and the existing field that is closest to the new one before writing anything.
 
-First check that a new type is really needed. A new form, a new field of an existing type or a field for one customer is only data in `src/mock-server/forms.ts`.
+First check that a new type is really needed. A new form, a new field of an existing type or a field for one customer is only data in `src/mock-server/forms/forms.ts`.
 
 ## Steps
 
@@ -37,7 +37,7 @@ The examples use a type called `textarea`.
 4. **Value**, in `schema/formValues.ts`: form values are always text. Change `toRequestBody` only if the backend expects something else, such as a number or a boolean.
 5. **Styles**, in `fields/TextareaField/TextareaField.scss`: only if the shared styles are not enough. `src/styles.css` already covers `input` and `select`.
 6. **Test**, in `fields/fields.test.tsx`: find the field by its label, use it as a person would, and check what `onChange` receives. Add a test to `schema/formValues.test.ts` if step 4 changed.
-7. **Backend**: add the type to `FieldDefinition` in `src/mock-server/forms.ts` and describe it in `docs/api.md`, which is written in Portuguese.
+7. **Backend**: add the type to `FieldDefinition` in `src/mock-server/forms/forms.ts` and describe it in `docs/api.md`, which is written in Portuguese.
 
 ## Rules
 
@@ -46,7 +46,7 @@ The examples use a type called `textarea`.
 - Never import from `src/mock-server` outside `src/main.tsx` and `src/test/setup.ts`.
 - Use the CSS variables from `src/styles.css`, so themes and touch sizes keep working. No fixed colors.
 - It must work with the keyboard, with a screen reader and on a touch screen. Follow the WAI-ARIA pattern for custom widgets.
-- Do not write texts for the user inside a component. Add them to `src/lib/texts.ts` in every language. Labels, options and errors come from the backend, in `src/mock-server/translations.ts`.
+- Do not write texts for the user inside a component. Add them to `src/lib/texts.ts` in every language. Labels, options and errors come from the backend, in `src/mock-server/forms/translations.ts`.
 - Names: `PascalCaseField` for the component and its folder, kebab-case for the type. Code and comments in English. Comment why, not what.
 - Do not add a library without asking.
 

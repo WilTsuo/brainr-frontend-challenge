@@ -1,11 +1,11 @@
 // The state of every batch of the customer that is signed in.
 // The contract is documented in docs/api.md.
 
-import { clients } from './clients';
-import { getDb } from './db';
-import type { Route } from './routes';
-import { getSessionClient } from './session';
-import { getTranslate, type Translate } from './translations';
+import { clients } from '../session/clients';
+import { getDb } from '../db';
+import type { Route } from '../routes';
+import { getSessionClient } from '../session/session';
+import { getTranslate, type Translate } from '../forms/translations';
 import { getDispatchedWeight, getReceivedWeight, isBatchApproved, isBatchReceived } from './workflow';
 
 const STAGES = [

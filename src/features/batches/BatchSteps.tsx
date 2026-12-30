@@ -1,5 +1,6 @@
 import { formatDateTime } from '../../lib/date';
 import type { BatchStep } from './batchesApi';
+import './BatchSteps.scss';
 
 interface BatchStepsProps {
   steps: BatchStep[];

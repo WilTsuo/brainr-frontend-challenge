@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { getText } from '../../lib/texts';
+import { getText } from '../lib/texts';
 import './MessageDialog.scss';
 
 interface MessageDialogProps {
