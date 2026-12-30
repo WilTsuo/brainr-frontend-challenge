@@ -1,0 +1,36 @@
+import { useEffect, useState } from 'react';
+import { getForm } from './api/formApi';
+import { FormRenderer } from './FormRenderer';
+import type { FormSchema } from './formSchema';
+
+interface FormScreenProps {
+  formId: string;
+}
+
+export function FormScreen({ formId }: FormScreenProps) {
+  const [form, setForm] = useState<FormSchema | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  useEffect(() => {
+    // Ignores the answer if the user has already left this screen.
+    let isCurrent = true;
+    getForm(formId)
+      .then((loadedForm) => {
+        if (isCurrent) setForm(loadedForm);
+      })
+      .catch(() => {
+        if (isCurrent) setHasFailed(true);
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [formId]);
+
+  if (hasFailed) {
+    return <p role="alert">This form could not be loaded. Please try again later.</p>;
+  }
+  if (form === null) {
+    return <p>Loading…</p>;
+  }
+  return <FormRenderer form={form} />;
+}
