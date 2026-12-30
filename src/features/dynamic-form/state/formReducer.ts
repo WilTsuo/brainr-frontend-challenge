@@ -1,4 +1,4 @@
-import type { FormErrors } from './normalizeErrors';
+import type { FormErrors } from '../api/normalizeErrors';
 
 export interface FormState extends FormErrors {
   values: Record<string, string>;
