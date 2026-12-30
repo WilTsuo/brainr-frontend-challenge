@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
@@ -23,6 +23,30 @@ describe('App', () => {
     expect(await screen.findByRole('img', { name: 'Lusiaves' })).toBeInTheDocument();
     expect(document.head.querySelector('link[rel="icon"]')).toHaveAttribute('href', '/lusiaves/lusiaves-icon.svg');
     expect(document.title).toBe('Lusiaves');
+  });
+
+  it('shows a form that was already opened without loading it again', async () => {
+    render(<App />);
+    await screen.findByLabelText('Quantity');
+    await userEvent.click(screen.getByRole('button', { name: 'Quality Inspection' }));
+    await screen.findByLabelText('Result');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Production Order' }));
+
+    expect(screen.getByLabelText('Quantity')).toBeInTheDocument();
+  });
+
+  it('does not keep the forms of one customer for the next one', async () => {
+    await fetch('/api/session', { method: 'DELETE' });
+    render(<App />);
+    await userEvent.click(await screen.findByRole('button', { name: /Lusiaves/ }));
+    await screen.findByLabelText('Batch number');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    await userEvent.click(await screen.findByRole('button', { name: /BRAINR/ }));
+
+    await screen.findByLabelText('Quantity');
+    expect(screen.queryByLabelText('Batch number')).not.toBeInTheDocument();
   });
 
   it('goes back to the start page after signing out', async () => {

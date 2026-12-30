@@ -5,12 +5,16 @@ import { FormRenderer } from './FormRenderer';
 import type { FormSchema } from './schema/formSchema';
 import { FormSkeleton } from './FormSkeleton';
 
+export type FormCache = Map<string, FormSchema>;
+
 interface FormScreenProps {
   formId: string;
+  // Definitions already loaded, so a form that was opened before appears at once.
+  cache?: FormCache;
 }
 
-export function FormScreen({ formId }: FormScreenProps) {
-  const [form, setForm] = useState<FormSchema | null>(null);
+export function FormScreen({ formId, cache }: FormScreenProps) {
+  const [form, setForm] = useState<FormSchema | null>(cache?.get(formId) ?? null);
   const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
@@ -18,7 +22,9 @@ export function FormScreen({ formId }: FormScreenProps) {
     let isCurrent = true;
     getForm(formId)
       .then((loadedForm) => {
-        if (isCurrent) setForm(loadedForm);
+        // A newer definition is kept for the next time, so the form never changes while someone fills it in.
+        cache?.set(formId, loadedForm);
+        if (isCurrent) setForm((shownForm) => shownForm ?? loadedForm);
       })
       .catch(() => {
         if (isCurrent) setHasFailed(true);
@@ -26,13 +32,13 @@ export function FormScreen({ formId }: FormScreenProps) {
     return () => {
       isCurrent = false;
     };
-  }, [formId]);
+  }, [formId, cache]);
 
+  if (form) {
+    return <FormRenderer form={form} />;
+  }
   if (hasFailed) {
     return <p role="alert">{getText('formNotLoaded')}</p>;
   }
-  if (form === null) {
-    return <FormSkeleton />;
-  }
-  return <FormRenderer form={form} />;
+  return <FormSkeleton />;
 }

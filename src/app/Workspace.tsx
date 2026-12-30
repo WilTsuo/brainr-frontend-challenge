@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { getFormList } from '../features/dynamic-form/api/formApi';
-import { FormScreen } from '../features/dynamic-form/FormScreen';
+import { FormScreen, type FormCache } from '../features/dynamic-form/FormScreen';
 import type { FormSummary } from '../features/dynamic-form/schema/formSchema';
 import { getText } from '../lib/texts';
 import type { Client } from './session';
@@ -15,6 +15,8 @@ export function Workspace({ client, onSignOut }: WorkspaceProps) {
   const [forms, setForms] = useState<FormSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
+  // It lives only while the customer is signed in, so the next one never sees these forms.
+  const [cache] = useState<FormCache>(() => new Map());
 
   useEffect(() => {
     getFormList()
@@ -53,7 +55,7 @@ export function Workspace({ client, onSignOut }: WorkspaceProps) {
 
       <main className="content">
         {hasFailed && <p role="alert">{getText('formsNotLoaded')}</p>}
-        {activeId && <FormScreen key={activeId} formId={activeId} />}
+        {activeId && <FormScreen key={activeId} formId={activeId} cache={cache} />}
       </main>
     </div>
   );

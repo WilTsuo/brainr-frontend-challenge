@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { toIsoDate } from '../../lib/date';
+import { getForm } from './api/formApi';
 import { FormScreen } from './FormScreen';
 
 afterEach(() => {
@@ -41,6 +42,16 @@ describe('FormScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Batch L-001: 250 kg came in.')).toBeInTheDocument();
+  });
+
+  it('shows the cached definition first and keeps the new one for the next time', async () => {
+    const newForm = await getForm('production-order');
+    const cache = new Map([['production-order', { ...newForm, title: 'Old title' }]]);
+    render(<FormScreen formId="production-order" cache={cache} />);
+
+    expect(screen.getByRole('heading', { name: 'Old title' })).toBeInTheDocument();
+    await waitFor(() => expect(cache.get('production-order')?.title).toBe('Production Order'));
+    expect(screen.getByRole('heading', { name: 'Old title' })).toBeInTheDocument();
   });
 
   it('shows labels, buttons and errors in Portuguese', async () => {
