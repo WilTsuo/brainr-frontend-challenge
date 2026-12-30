@@ -212,6 +212,10 @@ O `batchNumber` liga quatro passos. O backend recusa um passo fora de ordem:
 | 3. Inspeção de qualidade | `POST /api/quality-inspections` | O lote tiver sido recebido |
 | 4. Expedição | `POST /api/dispatches` | O lote tiver uma inspeção aprovada |
 
+O peso de entrada é `birdCount` × `averageWeight`. Um lote pode sair em várias expedições, mas a soma dos `netWeight` não pode passar o peso de entrada.
+
+Ao gravar uma receção ou uma expedição, a resposta traz também `message`, com o peso que entrou e o que já saiu. O frontend mostra-a. Nos outros endpoints não vem.
+
 Nos passos 1 e 3, a regra só se aplica quando o pedido traz um `batchNumber`.
 
 ---
@@ -251,13 +255,14 @@ Regista a saída de um lote.
   "customerOrder": "ORDER-1",
   "truckPlate": "CC-11-DD",
   "palletCount": 4,
+  "netWeight": 8000,
   "dispatchDate": "2026-12-11"
 }
 ```
 
 **201 Created**: `id`, `batchNumber`, `createdAt` e o pedido em `data`.
 
-**422** e **409**: no formato de `POST /api/production-orders`. Códigos: `REQUIRED`, `INVALID_QUANTITY`, `INVALID_DATE`, `BATCH_NOT_APPROVED`, `DUPLICATE_DISPATCH`.
+**422** e **409**: no formato de `POST /api/production-orders`. Códigos: `REQUIRED`, `INVALID_QUANTITY`, `INVALID_DATE`, `INVALID_WEIGHT`, `BATCH_NOT_APPROVED`, `WEIGHT_TOO_HIGH`.
 
 ---
 

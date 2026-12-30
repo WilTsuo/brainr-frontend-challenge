@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
+import { toIsoDate } from '../../lib/date';
 import { FormScreen } from './FormScreen';
 
 afterEach(() => {
@@ -20,6 +21,24 @@ describe('FormScreen', () => {
     render(<FormScreen formId="production-order" />);
 
     expect(await screen.findByRole('option', { name: 'Product C' })).toBeInTheDocument();
+  });
+
+  it('shows the message of the backend after saving, when there is one', async () => {
+    window.history.replaceState(null, '', '/?client=lusiaves');
+    const order = { productCode: 'PRD-A', quantity: 1, productionDate: toIsoDate(new Date()), batchNumber: 'L-001' };
+    await fetch('/api/production-orders', { method: 'POST', body: JSON.stringify(order) });
+    render(<FormScreen formId="bird-reception" />);
+
+    await userEvent.type(await screen.findByLabelText('Batch number'), 'L-001');
+    await userEvent.type(screen.getByLabelText('Truck plate'), 'AA-00-BB');
+    await userEvent.type(screen.getByLabelText('Origin farm'), 'north{Enter}');
+    await userEvent.click(screen.getByLabelText('Transport documents checked'));
+    await userEvent.selectOptions(screen.getByLabelText('Bird type'), 'ORGANIC');
+    await userEvent.type(screen.getByLabelText('Number of birds'), '100');
+    await userEvent.type(screen.getByLabelText('Average live weight (kg)'), '2.5');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Batch L-001: 250 kg came in.')).toBeInTheDocument();
   });
 
   it('shows labels, buttons and errors in Portuguese', async () => {

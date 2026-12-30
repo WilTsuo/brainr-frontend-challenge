@@ -58,7 +58,7 @@ export function FormRenderer({ form }: FormRendererProps) {
       )}
       {state.status === 'saved' && (
         <p className="form-message form-message-success" role="status">
-          {getText('saved')}
+          {state.savedMessage ?? getText('saved')}
         </p>
       )}
     </form>

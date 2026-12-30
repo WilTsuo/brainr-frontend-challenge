@@ -27,6 +27,19 @@ function isOrderedBirdType(batchNumber: unknown, birdType: unknown): boolean {
   return orderedType === undefined || orderedType === birdType;
 }
 
+// Two decimals, because sums of decimals are not exact: 0.1 + 0.2 is 0.30000000000000004.
+const round = (weight: number) => Math.round(weight * 100) / 100;
+
+function getReceivedWeight(batchNumber: unknown): number {
+  const reception = db.birdReceptions.find((candidate) => candidate.batchNumber === batchNumber);
+  return round(Number(reception?.data.birdCount ?? 0) * Number(reception?.data.averageWeight ?? 0));
+}
+
+function getDispatchedWeight(batchNumber: unknown): number {
+  const dispatches = db.dispatches.filter((candidate) => candidate.batchNumber === batchNumber);
+  return round(dispatches.reduce((total, { data }) => total + Number(data.netWeight), 0));
+}
+
 const isFilled = (value: unknown) => typeof value === 'string' && value.trim() !== '';
 const isPositive = (value: unknown) => typeof value === 'number' && value > 0;
 const isPositiveInteger = (value: unknown) => isPositive(value) && Number.isInteger(value);
@@ -91,7 +104,12 @@ const createBirdReception: Route = {
 
     const record = { id: nextId('BR'), batchNumber, data: input, createdAt: new Date().toISOString() };
     db.birdReceptions.push(record);
-    return { status: 201, body: record };
+
+    const message = translate('Batch {batch}: {received} kg came in.', {
+      batch: batchNumber,
+      received: getReceivedWeight(batchNumber),
+    });
+    return { status: 201, body: { ...record, message } };
   },
 };
 
@@ -112,6 +130,7 @@ const createDispatch: Route = {
         ['customerOrder', isFilled(input.customerOrder), 'REQUIRED', REQUIRED],
         ['truckPlate', isFilled(input.truckPlate), 'REQUIRED', REQUIRED],
         ['palletCount', isPositiveInteger(input.palletCount), 'INVALID_QUANTITY', NOT_POSITIVE_INTEGER],
+        ['netWeight', isPositive(input.netWeight), 'INVALID_WEIGHT', NOT_POSITIVE],
         ['dispatchDate', isPastDate(input.dispatchDate), 'INVALID_DATE', FUTURE_DATE],
       ],
       translate,
@@ -124,13 +143,32 @@ const createDispatch: Route = {
         translate('Batch {batch} has no approved inspection, so it cannot leave the factory.', { batch: batchNumber }),
       );
     }
-    if (db.dispatches.some((dispatch) => dispatch.batchNumber === batchNumber)) {
-      return getConflict('DUPLICATE_DISPATCH', translate('Batch {batch} was already dispatched.', { batch: batchNumber }));
+    // A batch can leave in several trucks, but never with more weight than it had when it arrived.
+    const received = getReceivedWeight(batchNumber);
+    const weight = input.netWeight as number;
+    if (round(getDispatchedWeight(batchNumber) + weight) > received) {
+      return getConflict(
+        'WEIGHT_TOO_HIGH',
+        translate('Batch {batch} came in with {received} kg and {dispatched} kg already left. {weight} kg is too much.', {
+          batch: batchNumber,
+          received,
+          dispatched: getDispatchedWeight(batchNumber),
+          weight,
+        }),
+      );
     }
 
     const record = { id: nextId('DP'), batchNumber, data: input, createdAt: new Date().toISOString() };
     db.dispatches.push(record);
-    return { status: 201, body: record };
+
+    const dispatched = getDispatchedWeight(batchNumber);
+    const message = translate('Batch {batch}: {received} kg came in, {dispatched} kg went out ({percentage}%).', {
+      batch: batchNumber,
+      received,
+      dispatched,
+      percentage: Math.round((dispatched / received) * 100),
+    });
+    return { status: 201, body: { ...record, message } };
   },
 };
 

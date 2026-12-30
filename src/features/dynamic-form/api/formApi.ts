@@ -15,23 +15,33 @@ export async function getForm(id: string): Promise<FormSchema> {
   return { ...form, fields: await Promise.all(form.fields.map(loadOptions)) };
 }
 
-// Returns the errors to show, or null when the form was saved.
-export async function submitForm(form: FormSchema, values: Record<string, string>): Promise<FormErrors | null> {
+// The backend can explain what was saved. Not every endpoint does.
+const savedBody = z.object({ message: z.string() });
+
+export interface SubmitResult {
+  errors?: FormErrors;
+  message?: string;
+}
+
+// The form was saved when there are no errors.
+export async function submitForm(form: FormSchema, values: Record<string, string>): Promise<SubmitResult> {
   try {
     const response = await fetch(withSession(form.endpoint), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(toRequestBody(form, values)),
     });
+    // An answer without JSON still says whether the form was saved.
+    const body: unknown = await response.json().catch(() => null);
 
     if (response.ok) {
-      return null;
+      return { message: savedBody.safeParse(body).data?.message };
     }
     const visibleFields = form.fields.filter((field) => field.type !== 'unsupported').map((field) => field.name);
-    return moveHiddenErrors(normalizeErrors(await response.json()), visibleFields);
+    return { errors: moveHiddenErrors(normalizeErrors(body), visibleFields) };
   } catch {
-    // The request never got an answer, or the answer was not JSON.
-    return { fieldErrors: {}, formError: getText('serverNotReached') };
+    // The request never got an answer.
+    return { errors: { fieldErrors: {}, formError: getText('serverNotReached') } };
   }
 }
 

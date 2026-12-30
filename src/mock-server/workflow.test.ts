@@ -24,6 +24,7 @@ const dispatch = {
   customerOrder: 'ORDER-1',
   truckPlate: 'CC-11-DD',
   palletCount: 4,
+  netWeight: 8000,
   dispatchDate: todayIso(),
 };
 
@@ -66,6 +67,23 @@ describe('batch workflow', () => {
 
     expect(response.status).toBe(409);
     expect(response.body.errors[0]).toMatchObject({ field: null, code: 'BATCH_NOT_APPROVED' });
+  });
+});
+
+describe('weight of a batch', () => {
+  it('adds up the weight that leaves and never lets out more than what came in', async () => {
+    await post('/api/production-orders', order);
+    // 5000 birds of 2.4 kg are 12000 kg.
+    expect((await post('/api/bird-receptions', reception)).body.message).toBe('Batch L-001: 12000 kg came in.');
+    await post('/api/quality-inspections', inspection);
+
+    await post('/api/dispatches', dispatch);
+    const tooMuch = await post('/api/dispatches', { ...dispatch, netWeight: 4000.5 });
+    expect(tooMuch.status).toBe(409);
+    expect(tooMuch.body.errors[0]).toMatchObject({ field: null, code: 'WEIGHT_TOO_HIGH' });
+
+    const second = await post('/api/dispatches', { ...dispatch, netWeight: 1000 });
+    expect(second.body.message).toBe('Batch L-001: 12000 kg came in, 9000 kg went out (75%).');
   });
 });
 

@@ -3,12 +3,13 @@ import type { FormErrors } from '../api/normalizeErrors';
 export interface FormState extends FormErrors {
   values: Record<string, string>;
   status: 'idle' | 'saving' | 'saved';
+  savedMessage?: string;
 }
 
 export type FormAction =
   | { type: 'change'; name: string; value: string }
   | { type: 'submit' }
-  | { type: 'success' }
+  | { type: 'success'; message?: string }
   | { type: 'failure'; errors: FormErrors };
 
 export function formReducer(state: FormState, action: FormAction): FormState {
@@ -28,7 +29,7 @@ export function formReducer(state: FormState, action: FormAction): FormState {
     case 'submit':
       return { ...state, fieldErrors: {}, formError: null, status: 'saving' };
     case 'success':
-      return { ...state, status: 'saved' };
+      return { ...state, status: 'saved', savedMessage: action.message };
     case 'failure':
       return { ...state, ...action.errors, status: 'idle' };
   }

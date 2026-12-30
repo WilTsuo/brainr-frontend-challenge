@@ -27,6 +27,7 @@ const portuguese: Record<string, string> = {
   'Transport documents checked': 'Documentos de transporte verificados',
   'Customer order': 'Encomenda do cliente',
   'Number of pallets': 'Número de paletes',
+  'Net weight (kg)': 'Peso líquido (kg)',
   'Dispatch date': 'Data de expedição',
 
   // Sections
@@ -66,7 +67,13 @@ const portuguese: Record<string, string> = {
   'Batch {batch} was already received.': 'O lote {batch} já foi recebido.',
   'Batch {batch} has no approved inspection, so it cannot leave the factory.':
     'O lote {batch} não tem nenhuma inspeção aprovada, por isso não pode sair da fábrica.',
-  'Batch {batch} was already dispatched.': 'O lote {batch} já foi expedido.',
+  'Batch {batch} came in with {received} kg and {dispatched} kg already left. {weight} kg is too much.':
+    'O lote {batch} entrou com {received} kg e já saíram {dispatched} kg. {weight} kg é demasiado.',
+
+  // Messages after saving
+  'Batch {batch}: {received} kg came in.': 'Lote {batch}: entraram {received} kg.',
+  'Batch {batch}: {received} kg came in, {dispatched} kg went out ({percentage}%).':
+    'Lote {batch}: entraram {received} kg, saíram {dispatched} kg ({percentage}%).',
   'Unknown product.': 'Produto desconhecido.',
   'Quantity must be a positive whole number.': 'A quantidade tem de ser um número inteiro positivo.',
   'Quantity exceeds the plant capacity ({max}).': 'A quantidade excede a capacidade da fábrica ({max}).',

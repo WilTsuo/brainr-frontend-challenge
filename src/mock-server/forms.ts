@@ -183,6 +183,7 @@ const dispatchForm: FormDefinition = {
     { ...batchNumberField, section: 'Order', size: 'small' },
     { name: 'customerOrder', type: 'text', label: 'Customer order', required: true, section: 'Order', size: 'small' },
     { name: 'palletCount', type: 'number', label: 'Number of pallets', required: true, section: 'Load', size: 'small' },
+    { name: 'netWeight', type: 'number', label: 'Net weight (kg)', required: true, section: 'Load', size: 'small' },
     {
       name: 'dispatchDate',
       type: 'date',
@@ -192,7 +193,7 @@ const dispatchForm: FormDefinition = {
       section: 'Load',
       size: 'small',
     },
-    { name: 'truckPlate', type: 'text', label: 'Truck plate', required: true, section: 'Load' },
+    { name: 'truckPlate', type: 'text', label: 'Truck plate', required: true, section: 'Load', size: 'small' },
   ],
 };
 
