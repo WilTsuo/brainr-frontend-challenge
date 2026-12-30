@@ -63,6 +63,16 @@ describe('batch workflow', () => {
     expect(response.body.fieldErrors).toHaveProperty('batchNumber');
   });
 
+  it('accepts a reception without the optional count, but not with a wrong one', async () => {
+    await post('/api/production-orders', order);
+
+    const wrong = await post('/api/bird-receptions', { ...reception, deadOnArrival: reception.birdCount + 1 });
+    expect(wrong.status).toBe(422);
+    expect(wrong.body.errors[0].field).toBe('deadOnArrival');
+
+    expect((await post('/api/bird-receptions', reception)).status).toBe(201);
+  });
+
   it('does not dispatch a rejected batch', async () => {
     await post('/api/production-orders', order);
     await post('/api/bird-receptions', reception);

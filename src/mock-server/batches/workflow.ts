@@ -46,6 +46,11 @@ const isZeroOrMore = (value: unknown) => typeof value === 'number' && value >= 0
 const isPositiveInteger = (value: unknown) => isPositive(value) && Number.isInteger(value);
 const isPastDate = (value: unknown) => typeof value === 'string' && ISO_DATE.test(value) && value <= todayIso();
 
+// An optional value can be missing, but when it comes it must be right.
+function isOptionalCount(value: unknown, max: unknown): boolean {
+  return value === undefined || (isZeroOrMore(value) && Number.isInteger(value) && Number(value) <= Number(max));
+}
+
 const REQUIRED = 'This field is required.';
 const NEGATIVE = 'This must be zero or more.';
 const NOT_POSITIVE = 'This must be a positive number.';
@@ -88,6 +93,12 @@ const createBirdReception: Route = {
         ],
         ['birdCount', isPositiveInteger(input.birdCount), 'INVALID_QUANTITY', NOT_POSITIVE_INTEGER],
         ['averageWeight', isPositive(input.averageWeight), 'INVALID_WEIGHT', NOT_POSITIVE],
+        [
+          'deadOnArrival',
+          isOptionalCount(input.deadOnArrival, input.birdCount),
+          'INVALID_QUANTITY',
+          'This must be a whole number, up to the number of birds.',
+        ],
         ['arrivalDate', isPastDate(input.arrivalDate), 'INVALID_DATE', FUTURE_DATE],
         [
           'areDocumentsChecked',

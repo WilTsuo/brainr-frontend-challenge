@@ -36,6 +36,10 @@ const portuguese: Record<string, string> = {
   'Arrival date': 'Data de chegada',
   'Transport documents checked': 'Documentos de transporte verificados',
   Customer: 'Cliente',
+  'Customer order reference': 'Referência da encomenda do cliente',
+  'Birds dead on arrival': 'Aves mortas à chegada',
+  'Seal number': 'Número do selo',
+  'Transport temperature (°C)': 'Temperatura do transporte (°C)',
   'Number of pallets': 'Número de paletes',
   'Net weight (kg)': 'Peso líquido (kg)',
   'Dispatch date': 'Data de expedição',
@@ -84,6 +88,8 @@ const portuguese: Record<string, string> = {
   'This date is required and cannot be in the future.': 'Esta data é obrigatória e não pode ser posterior a hoje.',
   'Choose the bird type of the production order of this batch.':
     'Escolha o tipo de ave da ordem de produção deste lote.',
+  'This must be a whole number, up to the number of birds.':
+    'Tem de ser um número inteiro, até ao número de aves.',
   'This must be zero or more.': 'Tem de ser zero ou mais.',
   'The parts weigh {parts} kg, but only {total} kg entered the line.':
     'As partes pesam {parts} kg, mas só entraram {total} kg na linha.',

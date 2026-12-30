@@ -295,6 +295,8 @@ Regista a chegada de um lote de aves vivas.
 }
 ```
 
+Opcional: `deadOnArrival`, um número inteiro até `birdCount`. É guardado, mas não muda o peso de entrada.
+
 **201 Created**: `id`, `batchNumber`, `createdAt` e o pedido em `data`.
 
 **422** e **409**: no formato de `POST /api/production-orders`. Códigos: `UNKNOWN_BATCH`, `REQUIRED`, `BIRD_TYPE_MISMATCH` (não é o tipo de ave da ordem), `INVALID_QUANTITY`, `INVALID_WEIGHT`, `INVALID_DATE`, `DOCUMENTS_NOT_CHECKED`, `DUPLICATE_RECEPTION`.
@@ -339,6 +341,8 @@ Regista a saída de um lote.
   "dispatchDate": "2026-12-11"
 }
 ```
+
+Opcionais: `sealNumber` e `transportTemperature`. São guardados sem validação.
 
 **201 Created**: `id`, `batchNumber`, `createdAt` e o pedido em `data`.
 

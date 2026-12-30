@@ -109,6 +109,13 @@ const batchNumberField: FieldDefinition = {
 // Written in the order, and filled in by the batch in the dispatch.
 const customerField: FieldDefinition = { name: 'customerName', type: 'text', label: 'Customer', required: true };
 
+const customerReferenceField: FieldDefinition = {
+  name: 'customerReference',
+  type: 'text',
+  label: 'Customer order reference',
+  required: false,
+};
+
 // After the order the batch already exists, so it is chosen from the ones that are ready for that step.
 function getExistingBatchField(step: 'reception' | 'cutting' | 'inspection' | 'dispatch'): FieldDefinition {
   return {
@@ -183,6 +190,14 @@ const birdReceptionForm: FormDefinition = {
       section: 'Birds',
       size: 'small',
     },
+    {
+      name: 'deadOnArrival',
+      type: 'number',
+      label: 'Birds dead on arrival',
+      required: false,
+      section: 'Birds',
+      size: 'small',
+    },
   ],
 };
 
@@ -233,6 +248,15 @@ const dispatchForm: FormDefinition = {
       size: 'small',
     },
     { name: 'truckPlate', type: 'text', label: 'Truck plate', required: true, section: 'Load', size: 'small' },
+    { name: 'sealNumber', type: 'text', label: 'Seal number', required: false, section: 'Load', size: 'small' },
+    {
+      name: 'transportTemperature',
+      type: 'number',
+      label: 'Transport temperature (°C)',
+      required: false,
+      section: 'Load',
+      size: 'small',
+    },
   ],
 };
 
@@ -259,6 +283,7 @@ const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
     'production-order': [
       { ...batchNumberField, section: 'Traceability', size: 'small' },
       { ...customerField, section: 'Traceability', size: 'small' },
+      { ...customerReferenceField, section: 'Traceability' },
     ],
     'quality-inspection': [
       { ...getExistingBatchField('inspection'), section: 'Traceability', size: 'small' },
@@ -283,7 +308,8 @@ const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
     'production-order': [
       { ...batchNumberField, section: 'Traceability', size: 'small' },
       { ...birdTypeField, section: 'Traceability', size: 'small' },
-      { ...customerField, section: 'Traceability' },
+      { ...customerField, section: 'Traceability', size: 'small' },
+      { ...customerReferenceField, section: 'Traceability', size: 'small' },
     ],
     'quality-inspection': [
       { ...getExistingBatchField('inspection'), section: 'Traceability', size: 'small' },
