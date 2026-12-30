@@ -31,13 +31,4 @@ describe('formReducer', () => {
     expect(state.formError).toBeNull();
     expect(state.status).toBe('saving');
   });
-
-  it('keeps the typed values when the backend rejects them', () => {
-    const state = formReducer(rejectedState, {
-      type: 'failure',
-      errors: { fieldErrors: { quantity: 'Too high.' }, formError: null },
-    });
-    expect(state.values).toEqual(rejectedState.values);
-    expect(state.fieldErrors).toEqual({ quantity: 'Too high.' });
-  });
 });

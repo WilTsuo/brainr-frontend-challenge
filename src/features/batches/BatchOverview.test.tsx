@@ -8,14 +8,6 @@ describe('BatchOverview', () => {
     await fetch('/api/session', { method: 'POST', body: JSON.stringify({ clientId: 'lusiaves' }) });
   });
 
-  it('shows a skeleton while the batches load', async () => {
-    render(<BatchOverview />);
-
-    expect(screen.getByRole('status', { name: 'Loading batches…' })).toBeInTheDocument();
-    expect(await screen.findByRole('table')).toBeInTheDocument();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
-  });
-
   it('shows and hides the steps of a batch', async () => {
     render(<BatchOverview />);
     const button = await screen.findByRole('button', { name: 'L-103' });

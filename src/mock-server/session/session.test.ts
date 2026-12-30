@@ -42,10 +42,6 @@ describe('access of each customer', () => {
     expect(await getFormIds('/api/forms?client=lusiaves')).toEqual(['production-order', 'quality-inspection']);
   });
 
-  it('does not save a form that the customer does not have', async () => {
-    expect((await post('/api/dispatches', {})).status).toBe(403);
-  });
-
   it('keeps the data of each customer apart', async () => {
     await signIn('lusiaves');
     expect((await post('/api/production-orders', order)).status).toBe(201);

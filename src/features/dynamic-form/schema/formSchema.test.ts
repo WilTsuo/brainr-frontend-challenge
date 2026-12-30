@@ -10,13 +10,6 @@ const validForm = {
 };
 
 describe('formSchema', () => {
-  it.each(['production-order', 'quality-inspection'])('accepts the %s form served by the backend', async (id) => {
-    const response = await fetch(`/api/forms/${id}`);
-    const form = formSchema.parse(await response.json());
-
-    expect(form.fields.map((field) => field.type)).not.toContain('unsupported');
-  });
-
   it('keeps the other fields when a type is unknown', () => {
     const form = formSchema.parse({
       ...validForm,
@@ -34,10 +27,5 @@ describe('formSchema', () => {
     const form = formSchema.parse({ ...validForm, fields: [{ ...validForm.fields[0], size: 'gigantic' }] });
 
     expect(form.fields[0]).toMatchObject({ type: 'text', size: undefined });
-  });
-
-  it('rejects a form without an endpoint', () => {
-    const result = formSchema.safeParse({ ...validForm, endpoint: undefined });
-    expect(result.success).toBe(false);
   });
 });

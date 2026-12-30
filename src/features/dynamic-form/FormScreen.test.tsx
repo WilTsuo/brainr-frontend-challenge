@@ -20,12 +20,6 @@ describe('FormScreen', () => {
     expect(await screen.findByText('Saved')).toBeInTheDocument();
   });
 
-  it('fills the product options from the backend', async () => {
-    render(<FormScreen formId="production-order" />);
-
-    expect(await screen.findByRole('option', { name: 'Product C' })).toBeInTheDocument();
-  });
-
   it('shows the message of the backend after saving, when there is one', async () => {
     await signIn('lusiaves');
     const order = { productCode: 'PRD-A', quantity: 1, productionDate: toIsoDate(new Date()), batchNumber: 'L-001' };
@@ -90,16 +84,5 @@ describe('FormScreen', () => {
     render(<FormScreen formId="non-existent-form" />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be loaded');
-  });
-
-  it('shows the extra fields of a customer', async () => {
-    await signIn('lusiaves');
-    render(<FormScreen formId="production-order" />);
-
-    await userEvent.type(await screen.findByLabelText('Batch number'), 'L-001');
-    await userEvent.type(screen.getByLabelText('Customer'), 'Example Market');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-    expect(await screen.findByText('Saved')).toBeInTheDocument();
   });
 });

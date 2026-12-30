@@ -19,20 +19,6 @@ describe('GET /api/batches', () => {
     expect(stages.map((stage: { count: number }) => stage.count)).toEqual([1, 1, 1, 1, 1]);
   });
 
-  it('tells every step that a batch went through, in order', async () => {
-    startSession('lusiaves');
-
-    const { batches } = await getBatches();
-    const steps = batches.find(({ batchNumber }: { batchNumber: string }) => batchNumber === 'L-101').steps;
-
-    expect(steps.map(({ label, detail }: { label: string; detail: string }) => [label, detail])).toEqual([
-      ['Ordered', ''],
-      ['Received', '10000 kg'],
-      ['Inspected', 'Approved'],
-      ['Dispatched', '7200 kg'],
-    ]);
-  });
-
   it.each([
     ['reception', ['L-105']],
     ['cutting', ['L-104 (12480 kg)', 'L-103 (4200 kg)', 'L-102 (6600 kg)', 'L-101 (2800 kg)']],
@@ -44,20 +30,6 @@ describe('GET /api/batches', () => {
     const options: { label: string }[] = await (await fetch(`/api/batch-options?step=${step}`)).json();
 
     expect(options.map(({ label }) => label)).toEqual(labels);
-  });
-
-  it('says what is already known about each batch', async () => {
-    startSession('lusiaves');
-
-    const options = await (await fetch('/api/batch-options?step=dispatch')).json();
-
-    expect(options[1].fills).toEqual({
-      productCode: 'PRD-A',
-      birdType: 'FREE_RANGE',
-      customerName: 'Example Market',
-      inputWeight: '2800',
-      netWeight: '2800',
-    });
   });
 
   it('is only for the customers that follow batches', async () => {

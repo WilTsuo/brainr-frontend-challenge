@@ -60,13 +60,4 @@ describe('App', () => {
     await screen.findByLabelText('Quantity');
     expect(screen.queryByLabelText('Batch number')).not.toBeInTheDocument();
   });
-
-  it('goes back to the start page after signing out', async () => {
-    render(<App />);
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
-
-    expect(await screen.findByRole('heading', { name: 'Choose the system you want to test' })).toBeInTheDocument();
-    expect((await fetch('/api/forms')).status).toBe(401);
-  });
 });

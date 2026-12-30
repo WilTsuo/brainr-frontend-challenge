@@ -89,6 +89,7 @@ describe('FormRenderer', () => {
     render(<FormRenderer form={form} />);
 
     expect(screen.getByLabelText('Result')).toBeInTheDocument();
+    expect(screen.getByText(/cannot be displayed/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 });

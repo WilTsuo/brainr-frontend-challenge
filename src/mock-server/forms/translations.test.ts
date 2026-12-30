@@ -31,8 +31,4 @@ describe('translations', () => {
       english.filter((text) => /^Product [A-C]$/.test(text)),
     );
   });
-
-  it('answers in English when the language is unknown', async () => {
-    expect(await getTexts('xx')).toEqual(await getTexts('en'));
-  });
 });

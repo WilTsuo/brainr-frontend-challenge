@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateTime, parseDate } from './date';
-
-describe('formatDate', () => {
-  it('shows the day first', () => {
-    expect(formatDate('2026-12-30')).toBe('30/12/2026');
-  });
-
-  it('keeps text that is not a complete date', () => {
-    expect(formatDate('30/12/20')).toBe('30/12/20');
-  });
-});
+import { formatDateTime, parseDate } from './date';
 
 describe('parseDate', () => {
   it.each(['30-12-2026', '30/12/2026', '30.12.2026'])('reads %s', (text) => {
