@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { FormField } from '../formSchema';
+import type { FormField } from '../schema/formSchema';
 import type { FieldProps } from './props';
 import { TextField } from './TextField/TextField';
 import { SelectField } from './SelectField/SelectField';

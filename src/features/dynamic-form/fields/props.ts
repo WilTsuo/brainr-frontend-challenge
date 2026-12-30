@@ -1,4 +1,4 @@
-import type { FormField } from '../formSchema';
+import type { FormField } from '../schema/formSchema';
 
 export interface FieldProps {
   field: FormField;

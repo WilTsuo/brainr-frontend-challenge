@@ -37,3 +37,6 @@ export const formSchema = z.object({
 
 export type FormSchema = z.infer<typeof formSchema>;
 export type FormField = FormSchema['fields'][number];
+
+export const formListSchema = z.array(formSchema.pick({ id: true, title: true }));
+export type FormSummary = z.infer<typeof formListSchema>[number];

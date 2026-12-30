@@ -1,7 +1,15 @@
 import { z } from 'zod';
-import { formSchema, type FormSchema, type FormField } from '../formSchema';
-import { toRequestBody } from '../formValues';
+import { formListSchema, formSchema, type FormField, type FormSchema, type FormSummary } from '../schema/formSchema';
+import { toRequestBody } from '../schema/formValues';
 import { normalizeErrors, type FormErrors } from './normalizeErrors';
+
+export async function getFormList(): Promise<FormSummary[]> {
+  const response = await fetch('/api/forms');
+  if (!response.ok) {
+    throw new Error('Could not load the list of forms.');
+  }
+  return formListSchema.parse(await response.json());
+}
 
 export async function getForm(id: string): Promise<FormSchema> {
   const response = await fetch(`/api/forms/${id}`);

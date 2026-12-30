@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getForm } from './api/formApi';
 import { FormRenderer } from './FormRenderer';
-import type { FormSchema } from './formSchema';
+import type { FormSchema } from './schema/formSchema';
 import { FormSkeleton } from './FormSkeleton';
 
 interface FormScreenProps {

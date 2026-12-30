@@ -1,10 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { getFormList } from '../features/dynamic-form/api/formApi';
 import { FormScreen } from '../features/dynamic-form/FormScreen';
-
-type Screen = 'production-order' | 'quality-inspection';
+import type { FormSummary } from '../features/dynamic-form/schema/formSchema';
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>('production-order');
+  const [forms, setForms] = useState<FormSummary[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  useEffect(() => {
+    getFormList()
+      .then(setForms)
+      .catch(() => setHasFailed(true));
+  }, []);
+
+  // The first form is shown until the user picks another one.
+  const activeId = selectedId ?? forms[0]?.id;
 
   return (
     <div className="layout">
@@ -13,24 +24,21 @@ export function App() {
       </header>
 
       <nav className="tabs">
-        <button
-          type="button"
-          className={screen === 'production-order' ? 'tab active' : 'tab'}
-          onClick={() => setScreen('production-order')}
-        >
-          Production Order
-        </button>
-        <button
-          type="button"
-          className={screen === 'quality-inspection' ? 'tab active' : 'tab'}
-          onClick={() => setScreen('quality-inspection')}
-        >
-          Quality Inspection
-        </button>
+        {forms.map((form) => (
+          <button
+            key={form.id}
+            type="button"
+            className={form.id === activeId ? 'tab active' : 'tab'}
+            onClick={() => setSelectedId(form.id)}
+          >
+            {form.title}
+          </button>
+        ))}
       </nav>
 
       <main className="content">
-        <FormScreen key={screen} formId={screen} />
+        {hasFailed && <p role="alert">The forms could not be loaded. Please try again later.</p>}
+        {activeId && <FormScreen key={activeId} formId={activeId} />}
       </main>
     </div>
   );

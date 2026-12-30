@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { fieldRegistry } from './fields/fieldRegistry';
-import type { FormSchema } from './formSchema';
+import type { FormSchema } from './schema/formSchema';
 import { useSchemaForm } from './state/useSchemaForm';
 
 interface FormRendererProps {

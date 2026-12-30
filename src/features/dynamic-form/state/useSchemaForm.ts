@@ -1,8 +1,8 @@
 import { useReducer } from 'react';
 import { submitForm } from '../api/formApi';
 import { formReducer } from './formReducer';
-import type { FormSchema } from '../formSchema';
-import { getInitialValues } from '../formValues';
+import type { FormSchema } from '../schema/formSchema';
+import { getInitialValues } from '../schema/formValues';
 
 export function useSchemaForm(form: FormSchema) {
   const [state, dispatch] = useReducer(formReducer, {
