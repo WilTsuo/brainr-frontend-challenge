@@ -1,4 +1,4 @@
-// The backend uses yyyy-mm-dd. People read and write dd-mm-yyyy.
+// The backend uses yyyy-mm-dd. People read dd/mm/yyyy, as is usual in Portugal.
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DISPLAY_DATE = /^(\d{2})[-/.](\d{2})[-/.](\d{4})$/;
 
@@ -15,7 +15,7 @@ export function isIsoDate(value: string): boolean {
 
 // Text that is not a complete date yet is returned as it is.
 export function formatDate(value: string): string {
-  return value.replace(ISO_DATE, '$3-$2-$1');
+  return value.replace(ISO_DATE, '$3/$2/$1');
 }
 
 // Returns null when the text is not a real date, such as 31-02-2026.

@@ -63,9 +63,9 @@ describe('form fields', () => {
     const handleChange = vi.fn();
     const field = { name: 'date', type: 'date' as const, label: 'Date', required: false };
     const { rerender } = render(<DateField field={field} value="2026-12-30" onChange={handleChange} />);
-    expect(screen.getByLabelText('Date')).toHaveValue('30-12-2026');
+    expect(screen.getByLabelText('Date')).toHaveValue('30/12/2026');
 
-    rerender(<DateField field={field} value="05-01-202" onChange={handleChange} />);
+    rerender(<DateField field={field} value="05/01/202" onChange={handleChange} />);
     await userEvent.type(screen.getByLabelText('Date'), '7');
 
     expect(handleChange).toHaveBeenLastCalledWith('2027-01-05');

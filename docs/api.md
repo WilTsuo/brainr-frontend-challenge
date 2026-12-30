@@ -74,7 +74,7 @@ Definição de um formulário. O frontend usa-a para desenhar o ecrã.
 **Campos**
 - `name`: nome da propriedade no pedido. É também o nome que o backend usa nos erros por campo.
 - `type`: `text`, `number`, `date`, `checkbox`, `select` ou `search-select` (um `select` com pesquisa).
-- As datas são sempre `yyyy-mm-dd` nos pedidos e nas respostas. O frontend mostra-as como `dd-mm-yyyy`. Um `checkbox` é enviado como `true` ou `false`.
+- As datas são sempre `yyyy-mm-dd` nos pedidos e nas respostas. O frontend mostra-as como `dd/mm/yyyy`. Um `checkbox` é enviado como `true` ou `false`.
 - `label`: texto mostrado ao utilizador.
 - `required`: se o campo é obrigatório.
 - `defaultValue` (opcional): valor inicial, sempre em texto. Num campo `date`, `today` significa a data local do browser.

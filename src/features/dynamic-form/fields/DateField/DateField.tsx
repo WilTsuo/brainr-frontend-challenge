@@ -6,7 +6,7 @@ import { useFieldInput } from '../useFieldInput';
 import './DateField.scss';
 
 // A native date input follows the language of the browser, which can put the month first.
-// The text input always shows dd-mm-yyyy, and the native one is only used for its calendar.
+// The text input always shows dd/mm/yyyy, and the native one is only used for its calendar.
 export function DateField(props: FieldProps) {
   const { field, value, isDisabled, onChange } = props;
   const { layoutProps, inputProps } = useFieldInput(props);
@@ -19,9 +19,9 @@ export function DateField(props: FieldProps) {
           type="text"
           {...inputProps}
           value={formatDate(value)}
-          placeholder="dd-mm-yyyy"
-          pattern="\d{2}-\d{2}-\d{4}"
-          title="dd-mm-yyyy"
+          placeholder="dd/mm/yyyy"
+          pattern="\d{2}/\d{2}/\d{4}"
+          title="dd/mm/yyyy"
           onChange={(event) => onChange(parseDate(event.target.value) ?? event.target.value)}
         />
         <button
