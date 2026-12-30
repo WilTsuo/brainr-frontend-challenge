@@ -29,11 +29,13 @@ Um cliente:
   "description": "Own fields and theme, and a batch followed from order to dispatch.",
   "logoUrl": "/lusiaves/lusiaves-logo.svg",
   "iconUrl": "/lusiaves/lusiaves-icon.svg",
-  "cssVariables": { "--primary-main": "#c8140c" }
+  "cssVariables": { "--primary-main": "#c8140c" },
+  "hasBatches": true
 }
 ```
 
 - `cssVariables`: variáveis CSS de `src/styles.css` a substituir.
+- `hasBatches`: se o cliente segue lotes, e por isso tem `GET /api/batches`.
 
 ---
 
@@ -221,6 +223,23 @@ O peso de entrada é `birdCount` × `averageWeight`. Um lote pode sair em vária
 Ao gravar uma receção ou uma expedição, a resposta traz também `message`, com o peso que entrou e o que já saiu. O frontend mostra-a. Nos outros endpoints não vem.
 
 Nos passos 1 e 3, a regra só se aplica quando o pedido traz um `batchNumber`.
+
+---
+
+## `GET /api/batches`
+
+O estado de cada lote do cliente, do mais recente para o mais antigo. **403** se o cliente não seguir lotes.
+
+**200**
+```json
+{
+  "stages": [{ "id": "DISPATCHED", "label": "Dispatched", "progress": 4, "count": 1 }],
+  "batches": [{ "batchNumber": "L-101", "stageId": "DISPATCHED", "receivedWeight": 10000, "dispatchedWeight": 7200 }]
+}
+```
+
+- `stages`: todas as etapas, com o número de lotes em cada uma: `ORDERED`, `RECEIVED`, `REJECTED`, `APPROVED` e `DISPATCHED`.
+- `progress`: de 1 a 4. Os pesos são em quilos.
 
 ---
 

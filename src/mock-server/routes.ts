@@ -7,6 +7,7 @@
 
 import { getDb, nextId, todayIso, type InspectionResult } from './db';
 import { forms, getFormsForClient } from './forms';
+import { listBatches } from './batches';
 import { clients } from './clients';
 import { endSession, getSessionClient, startSession } from './session';
 import { getTranslate, translateForm } from './translations';
@@ -285,6 +286,7 @@ const protectedRoutes: Route[] = [
   listProducts,
   listForms,
   ...formRoutes,
+  listBatches,
   createProductionOrder,
   createQualityInspection,
   ...workflowRoutes,

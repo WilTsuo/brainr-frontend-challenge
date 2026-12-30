@@ -8,6 +8,8 @@ export interface Client {
   logoUrl: string;
   iconUrl: string;
   cssVariables: Record<string, string>;
+  // Whether this customer follows batches, from the order to the dispatch.
+  hasBatches: boolean;
 }
 
 export const clients: Client[] = [
@@ -18,6 +20,7 @@ export const clients: Client[] = [
     logoUrl: '/brainr-logo.svg',
     iconUrl: '/favicon.png',
     cssVariables: {},
+    hasBatches: false,
   },
   {
     id: 'lusiaves',
@@ -34,6 +37,7 @@ export const clients: Client[] = [
       '--shellbar-logo-radius': '8px',
       '--shellbar-logo-height': '36px',
     },
+    hasBatches: true,
   },
   {
     id: 'campoaves',
@@ -48,5 +52,6 @@ export const clients: Client[] = [
       '--borders-tabs': '#c9bf9d',
       '--shellbar-logo-height': '36px',
     },
+    hasBatches: true,
   },
 ];

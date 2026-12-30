@@ -2,6 +2,8 @@
 // Each customer has its own, so one can never read or change the data of another.
 // Data is lost on page reload.
 
+import { clients } from './clients';
+import { addSampleBatches } from './sampleBatches';
 import { getSessionClient } from './session';
 
 export interface Product {
@@ -36,7 +38,7 @@ export interface BatchStepRecord {
   createdAt: string; // ISO timestamp
 }
 
-interface Db {
+export interface Db {
   products: Product[];
   productionOrders: ProductionOrderRecord[];
   qualityInspections: QualityInspectionRecord[];
@@ -63,7 +65,11 @@ let databases: Record<string, Db> = {};
 // The database of the customer that is signed in.
 export function getDb(): Db {
   const client = getSessionClient() ?? '';
-  return (databases[client] ??= seed());
+  if (!databases[client]) {
+    databases[client] = seed();
+    if (clients.find(({ id }) => id === client)?.hasBatches) addSampleBatches(databases[client]);
+  }
+  return databases[client];
 }
 
 export function resetDb(): void {

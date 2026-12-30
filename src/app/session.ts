@@ -10,6 +10,7 @@ const clientSchema = z.object({
   iconUrl: z.string().startsWith('/'),
   // CSS variables from styles.css, by name.
   cssVariables: z.record(z.string().startsWith('--'), z.string()),
+  hasBatches: z.boolean(),
 });
 
 export type Client = z.infer<typeof clientSchema>;

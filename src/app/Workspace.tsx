@@ -1,9 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { BatchOverview } from '../features/batches/BatchOverview';
 import { getFormList } from '../features/dynamic-form/api/formApi';
 import { FormScreen, type FormCache } from '../features/dynamic-form/FormScreen';
 import type { FormSummary } from '../features/dynamic-form/schema/formSchema';
 import { getText } from '../lib/texts';
 import type { Client } from './session';
+
+const BATCHES_ID = 'batches';
 
 interface WorkspaceProps {
   client: Client;
@@ -24,6 +27,10 @@ export function Workspace({ client, onSignOut }: WorkspaceProps) {
       .catch(() => setHasFailed(true));
   }, []);
 
+  // Added once the forms are known, so the tabs do not move.
+  const hasBatchesTab = client.hasBatches && forms.length > 0;
+  const tabs = hasBatchesTab ? [...forms, { id: BATCHES_ID, title: getText('batches') }] : forms;
+
   // The first form is shown until the user picks another one.
   const activeId = selectedId ?? forms[0]?.id;
 
@@ -41,21 +48,22 @@ export function Workspace({ client, onSignOut }: WorkspaceProps) {
       </header>
 
       <nav className="tabs">
-        {forms.map((form) => (
+        {tabs.map((tab) => (
           <button
-            key={form.id}
+            key={tab.id}
             type="button"
-            className={form.id === activeId ? 'tab active' : 'tab'}
-            onClick={() => setSelectedId(form.id)}
+            className={tab.id === activeId ? 'tab active' : 'tab'}
+            onClick={() => setSelectedId(tab.id)}
           >
-            {form.title}
+            {tab.title}
           </button>
         ))}
       </nav>
 
       <main className="content">
         {hasFailed && <p role="alert">{getText('formsNotLoaded')}</p>}
-        {activeId && <FormScreen key={activeId} formId={activeId} cache={cache} />}
+        {activeId === BATCHES_ID && <BatchOverview />}
+        {activeId && activeId !== BATCHES_ID && <FormScreen key={activeId} formId={activeId} cache={cache} />}
       </main>
     </div>
   );

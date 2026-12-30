@@ -14,7 +14,7 @@ export function isBatchReceived(batchNumber: unknown): boolean {
   return getDb().birdReceptions.some((reception) => reception.batchNumber === batchNumber);
 }
 
-function isBatchApproved(batchNumber: unknown): boolean {
+export function isBatchApproved(batchNumber: unknown): boolean {
   return getDb().qualityInspections.some(
     (inspection) => inspection.customFields.batchNumber === batchNumber && inspection.result === 'APPROVED',
   );
@@ -30,12 +30,12 @@ function isOrderedBirdType(batchNumber: unknown, birdType: unknown): boolean {
 // Two decimals, because sums of decimals are not exact: 0.1 + 0.2 is 0.30000000000000004.
 const round = (weight: number) => Math.round(weight * 100) / 100;
 
-function getReceivedWeight(batchNumber: unknown): number {
+export function getReceivedWeight(batchNumber: unknown): number {
   const reception = getDb().birdReceptions.find((candidate) => candidate.batchNumber === batchNumber);
   return round(Number(reception?.data.birdCount ?? 0) * Number(reception?.data.averageWeight ?? 0));
 }
 
-function getDispatchedWeight(batchNumber: unknown): number {
+export function getDispatchedWeight(batchNumber: unknown): number {
   const dispatches = getDb().dispatches.filter((candidate) => candidate.batchNumber === batchNumber);
   return round(dispatches.reduce((total, { data }) => total + Number(data.netWeight), 0));
 }

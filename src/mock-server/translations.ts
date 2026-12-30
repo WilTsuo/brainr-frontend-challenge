@@ -37,6 +37,11 @@ const portuguese: Record<string, string> = {
   'The same steps with other fields: the bird type is chosen in the order.':
     'Os mesmos passos com outros campos: o tipo de ave é escolhido na ordem.',
 
+  // Stages of a batch
+  Ordered: 'Encomendado',
+  Received: 'Recebido',
+  Dispatched: 'Expedido',
+
   // Sections
   Transport: 'Transporte',
   Birds: 'Aves',
