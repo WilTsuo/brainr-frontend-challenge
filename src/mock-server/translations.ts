@@ -35,7 +35,7 @@ const portuguese: Record<string, string> = {
   'Average live weight (kg)': 'Peso vivo médio (kg)',
   'Arrival date': 'Data de chegada',
   'Transport documents checked': 'Documentos de transporte verificados',
-  'Customer order': 'Encomenda do cliente',
+  Customer: 'Cliente',
   'Number of pallets': 'Número de paletes',
   'Net weight (kg)': 'Peso líquido (kg)',
   'Dispatch date': 'Data de expedição',

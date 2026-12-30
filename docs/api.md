@@ -119,6 +119,7 @@ O backend acrescenta os campos que só o cliente com sessão usa.
 - `section` (opcional): título do grupo a que o campo pertence. Os campos seguidos com a mesma secção aparecem juntos.
 - `size` (opcional): `small` para um campo de valor curto, que pode partilhar a linha com outro, ou `full`, por defeito. É o frontend que decide como o mostra. Nunca se enviam pixels, colunas ou cores.
 - `options` (opcional): opções fixas de um `select` ou `search-select`, no formato `{ "value", "label" }`.
+- `fills` (opcional, em cada opção): valores para outros campos, quando essa opção é escolhida. Também pode vir nos itens de `optionsSource`.
 - `optionsSource` (opcional): opções de um `select` ou `search-select` que vêm de outro endpoint. `url` é o endereço, `valueKey` a propriedade com o valor a enviar e `labelKey` a propriedade com o texto a mostrar.
 
 **404**: não existe um formulário com esse `id`, ou o cliente não o tem.
@@ -261,8 +262,16 @@ Os lotes que estão prontos para um passo, para os campos `search-select`.
 
 **200**
 ```json
-[{ "batchNumber": "L-102", "label": "L-102 (6600 kg)" }]
+[
+  {
+    "batchNumber": "L-102",
+    "label": "L-102 (6600 kg)",
+    "fills": { "productCode": "PRD-A", "customerName": "Example Market", "netWeight": "6600" }
+  }
+]
 ```
+
+`fills` traz o que já se sabe do lote, pelo nome do campo e sempre em texto. O frontend preenche os campos que o formulário tiver, e o utilizador pode mudá-los.
 
 O peso é o que ainda está na fábrica. É só uma ajuda: cada passo volta a verificar o lote ao gravar.
 
@@ -323,7 +332,7 @@ Regista a saída de um lote.
 ```json
 {
   "batchNumber": "L-001",
-  "customerOrder": "ORDER-1",
+  "customerName": "Example Market",
   "truckPlate": "CC-11-DD",
   "palletCount": 4,
   "netWeight": 8000,

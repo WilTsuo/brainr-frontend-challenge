@@ -106,6 +106,9 @@ const batchNumberField: FieldDefinition = {
   required: true,
 };
 
+// Written in the order, and filled in by the batch in the dispatch.
+const customerField: FieldDefinition = { name: 'customerName', type: 'text', label: 'Customer', required: true };
+
 // After the order the batch already exists, so it is chosen from the ones that are ready for that step.
 function getExistingBatchField(step: 'reception' | 'cutting' | 'inspection' | 'dispatch'): FieldDefinition {
   return {
@@ -217,7 +220,7 @@ const dispatchForm: FormDefinition = {
   endpoint: '/api/dispatches',
   fields: [
     { ...getExistingBatchField('dispatch'), section: 'Order', size: 'small' },
-    { name: 'customerOrder', type: 'text', label: 'Customer order', required: true, section: 'Order', size: 'small' },
+    { ...customerField, section: 'Order', size: 'small' },
     { name: 'palletCount', type: 'number', label: 'Number of pallets', required: true, section: 'Load', size: 'small' },
     { name: 'netWeight', type: 'number', label: 'Net weight (kg)', required: true, section: 'Load', size: 'small' },
     {
@@ -253,7 +256,10 @@ const formClients: Record<string, string[]> = {
 const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
   // Illustrative examples: these are not the real requirements of these companies.
   lusiaves: {
-    'production-order': [{ ...batchNumberField, section: 'Traceability' }],
+    'production-order': [
+      { ...batchNumberField, section: 'Traceability', size: 'small' },
+      { ...customerField, section: 'Traceability', size: 'small' },
+    ],
     'quality-inspection': [
       { ...getExistingBatchField('inspection'), section: 'Traceability', size: 'small' },
       {
@@ -277,6 +283,7 @@ const extraFields: Record<string, Record<string, FieldDefinition[]>> = {
     'production-order': [
       { ...batchNumberField, section: 'Traceability', size: 'small' },
       { ...birdTypeField, section: 'Traceability', size: 'small' },
+      { ...customerField, section: 'Traceability' },
     ],
     'quality-inspection': [
       { ...getExistingBatchField('inspection'), section: 'Traceability', size: 'small' },

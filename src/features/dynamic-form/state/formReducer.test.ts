@@ -16,6 +16,15 @@ describe('formReducer', () => {
     expect(state.fieldErrors).toEqual({ notes: 'Too long.' });
   });
 
+  it('fills the other fields that the form has, and clears their errors', () => {
+    const fills = { quantity: '80', unknown: 'x' };
+
+    const state = formReducer(rejectedState, { type: 'change', name: 'notes', value: 'L-001', fills });
+
+    expect(state.values).toEqual({ quantity: '80', notes: 'L-001' });
+    expect(state.fieldErrors).toEqual({});
+  });
+
   it('clears the previous errors on submit', () => {
     const state = formReducer(rejectedState, { type: 'submit' });
     expect(state.fieldErrors).toEqual({});

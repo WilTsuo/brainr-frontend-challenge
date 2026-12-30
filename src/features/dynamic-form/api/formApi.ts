@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { getJson } from '../../../lib/getJson';
 import { getText } from '../../../lib/texts';
 import { withLanguage } from '../../../lib/withLanguage';
-import { formListSchema, formSchema, type FormField, type FormSchema, type FormSummary } from '../schema/formSchema';
+import { fillsSchema, formListSchema, formSchema, type FormField, type FormSchema, type FormSummary } from '../schema/formSchema';
 import { toRequestBody } from '../schema/formValues';
 import { moveHiddenErrors, normalizeErrors, type FormErrors } from './normalizeErrors';
 
@@ -54,5 +54,11 @@ async function loadOptions(field: FormField): Promise<FormField> {
 
   const { url, valueKey, labelKey } = field.optionsSource;
   const items = optionItems.parse(await getJson(url, `Could not load the options of "${field.label}".`));
-  return { ...field, options: items.map((item) => ({ value: String(item[valueKey]), label: String(item[labelKey]) })) };
+  const options = items.map((item) => ({
+    value: String(item[valueKey]),
+    label: String(item[labelKey]),
+    // Filling other fields is only a help, so a wrong value here does not stop the form.
+    fills: fillsSchema.catch(undefined).parse(item.fills),
+  }));
+  return { ...field, options };
 }

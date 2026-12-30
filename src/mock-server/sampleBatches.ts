@@ -16,7 +16,7 @@ export function addSampleBatches(db: Db): void {
   samples.forEach((sample, index) => {
     const { batchNumber } = sample;
     const getId = (prefix: string) => `${prefix}-SAMPLE-${index + 1}`;
-    const customFields = { batchNumber };
+    const customFields = { batchNumber, customerName: 'Example Market', birdType: 'FREE_RANGE' };
 
     db.productionOrders.push({
       id: getId('PO'),

@@ -8,7 +8,8 @@ export interface FormState extends FormErrors {
 }
 
 export type FormAction =
-  | { type: 'change'; name: string; value: string }
+  // fills: values for other fields, when the user chooses an option that brings them.
+  | { type: 'change'; name: string; value: string; fills?: Record<string, string> }
   | { type: 'submit' }
   | { type: 'success'; saved?: SavedRecord }
   | { type: 'failure'; errors: FormErrors };
@@ -16,12 +17,13 @@ export type FormAction =
 export function formReducer(state: FormState, action: FormAction): FormState {
   switch (action.type) {
     case 'change': {
-      // The old error no longer applies once the user edits the field.
+      const changes = { ...getKnownFills(state, action.fills), [action.name]: action.value };
+      // The old errors no longer apply once the fields change.
       const fieldErrors = { ...state.fieldErrors };
-      delete fieldErrors[action.name];
+      for (const name of Object.keys(changes)) delete fieldErrors[name];
       return {
         ...state,
-        values: { ...state.values, [action.name]: action.value },
+        values: { ...state.values, ...changes },
         fieldErrors,
         formError: null,
         status: 'idle',
@@ -34,4 +36,9 @@ export function formReducer(state: FormState, action: FormAction): FormState {
     case 'failure':
       return { ...state, ...action.errors, status: 'idle' };
   }
+}
+
+// An option can bring values for fields that this form does not have.
+function getKnownFills({ values }: FormState, fills: Record<string, string> = {}): Record<string, string> {
+  return Object.fromEntries(Object.entries(fills).filter(([name]) => name in values));
 }

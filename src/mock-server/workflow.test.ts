@@ -26,7 +26,7 @@ const reception = {
 const inspection = { productCode: 'PRD-A', result: 'APPROVED', inspectionDate: todayIso(), batchNumber };
 const dispatch = {
   batchNumber,
-  customerOrder: 'ORDER-1',
+  customerName: 'Example Market',
   truckPlate: 'CC-11-DD',
   palletCount: 4,
   netWeight: 8000,

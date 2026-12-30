@@ -13,7 +13,10 @@ export function useSchemaForm(form: FormSchema) {
   });
 
   function changeField(name: string, value: string) {
-    dispatch({ type: 'change', name, value });
+    const field = form.fields.find((candidate) => candidate.name === name);
+    const options = field && 'options' in field ? field.options : undefined;
+    const fills = options?.find((option) => option.value === value)?.fills;
+    dispatch({ type: 'change', name, value, fills });
   }
 
   async function submit() {

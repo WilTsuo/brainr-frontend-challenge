@@ -173,7 +173,7 @@ const createDispatch: Route = {
     const errors = getErrors(
       [
         ['batchNumber', isFilled(batchNumber), 'REQUIRED', REQUIRED],
-        ['customerOrder', isFilled(input.customerOrder), 'REQUIRED', REQUIRED],
+        ['customerName', isFilled(input.customerName), 'REQUIRED', REQUIRED],
         ['truckPlate', isFilled(input.truckPlate), 'REQUIRED', REQUIRED],
         ['palletCount', isPositiveInteger(input.palletCount), 'INVALID_QUANTITY', NOT_POSITIVE_INTEGER],
         ['netWeight', isPositive(input.netWeight), 'INVALID_WEIGHT', NOT_POSITIVE],

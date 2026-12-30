@@ -97,6 +97,18 @@ const READY_FOR: Record<string, (batchNumber: string) => boolean> = {
   dispatch: (batchNumber) => isBatchApproved(batchNumber) && !isFullyDispatched(batchNumber),
 };
 
+// What is already known about a batch, by the name of the field in the forms. Each form uses the ones it has.
+function getFills(batchNumber: string, remaining: number): Record<string, string> {
+  const order = getDb().productionOrders.find(({ customFields }) => customFields.batchNumber === batchNumber);
+  const { birdType, customerName } = order?.customFields ?? {};
+  return {
+    ...(order && { productCode: order.productCode }),
+    ...(typeof birdType === 'string' && { birdType }),
+    ...(typeof customerName === 'string' && { customerName }),
+    ...(remaining > 0 && { inputWeight: String(remaining), netWeight: String(remaining) }),
+  };
+}
+
 export const listBatchOptions: Route = {
   method: 'GET',
   path: '/api/batch-options',
@@ -108,7 +120,8 @@ export const listBatchOptions: Route = {
       .filter(isReady)
       .map((batchNumber) => {
         const remaining = getReceivedWeight(batchNumber) - getDispatchedWeight(batchNumber);
-        return { batchNumber, label: remaining > 0 ? `${batchNumber} (${remaining} kg)` : batchNumber };
+        const label = remaining > 0 ? `${batchNumber} (${remaining} kg)` : batchNumber;
+        return { batchNumber, label, fills: getFills(batchNumber, remaining) };
       });
     return { status: 200, body: options };
   },

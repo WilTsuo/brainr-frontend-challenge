@@ -63,6 +63,17 @@ describe('FormScreen', () => {
     expect(await screen.findByRole('option', { name: 'Product C' })).toBeInTheDocument();
   });
 
+  it('fills in what is already known when a batch is chosen', async () => {
+    await signIn('lusiaves');
+    render(<FormScreen formId="dispatch" />);
+
+    await userEvent.type(await screen.findByLabelText('Batch number'), 'L-102{Enter}');
+
+    expect(screen.getByLabelText('Customer')).toHaveValue('Example Market');
+    expect(screen.getByLabelText('Net weight (kg)')).toHaveValue(6600);
+    expect(screen.getByLabelText('Truck plate')).toHaveValue('');
+  });
+
   it('shows labels, buttons and errors in Portuguese', async () => {
     window.history.replaceState(null, '', '/?lang=pt');
     render(<FormScreen formId="production-order" />);
@@ -86,6 +97,7 @@ describe('FormScreen', () => {
     render(<FormScreen formId="production-order" />);
 
     await userEvent.type(await screen.findByLabelText('Batch number'), 'L-001');
+    await userEvent.type(screen.getByLabelText('Customer'), 'Example Market');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Saved')).toBeInTheDocument();

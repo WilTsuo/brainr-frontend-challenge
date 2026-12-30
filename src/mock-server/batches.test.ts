@@ -46,6 +46,20 @@ describe('GET /api/batches', () => {
     expect(options.map(({ label }) => label)).toEqual(labels);
   });
 
+  it('says what is already known about each batch', async () => {
+    startSession('lusiaves');
+
+    const options = await (await fetch('/api/batch-options?step=dispatch')).json();
+
+    expect(options[1].fills).toEqual({
+      productCode: 'PRD-A',
+      birdType: 'FREE_RANGE',
+      customerName: 'Example Market',
+      inputWeight: '2800',
+      netWeight: '2800',
+    });
+  });
+
   it('is only for the customers that follow batches', async () => {
     expect((await fetch('/api/batches')).status).toBe(403);
   });

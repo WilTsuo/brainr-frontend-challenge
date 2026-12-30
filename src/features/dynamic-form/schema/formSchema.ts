@@ -16,9 +16,12 @@ const numberField = baseField.extend({ type: z.literal('number') });
 const dateField = baseField.extend({ type: z.literal('date') });
 const checkboxField = baseField.extend({ type: z.literal('checkbox') });
 
+// Values that choosing an option gives to other fields of the form, by field name.
+export const fillsSchema = z.record(z.string(), z.string()).optional();
+
 const selectField = baseField.extend({
   type: z.literal('select'),
-  options: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
+  options: z.array(z.object({ value: z.string(), label: z.string(), fills: fillsSchema })).optional(),
   optionsSource: z
     .object({ url: z.string().startsWith('/api/'), valueKey: z.string(), labelKey: z.string() })
     .optional(),
