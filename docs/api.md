@@ -131,7 +131,7 @@ O backend acrescenta os campos que só o cliente com sessão usa.
 
 Cria uma ordem de produção.
 
-Os campos que o endpoint não conhece, como os que só um cliente usa, são guardados em `customFields`. O backend ainda não os valida.
+Os campos que o endpoint não conhece, como os que só um cliente usa, são guardados em `customFields`. Destes, o backend só valida o `batchNumber`.
 
 **Pedido**
 ```json
@@ -176,7 +176,7 @@ Códigos de erro possíveis: `UNKNOWN_PRODUCT`, `INVALID_QUANTITY`, `MAX_CAPACIT
 
 Regista uma inspeção de qualidade.
 
-Os campos que o endpoint não conhece, como os que só um cliente usa, são guardados em `customFields`. O backend ainda não os valida.
+Os campos que o endpoint não conhece, como os que só um cliente usa, são guardados em `customFields`. Destes, o backend só valida o `batchNumber`.
 
 **Pedido**
 ```json

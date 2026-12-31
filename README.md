@@ -59,7 +59,7 @@ src/
 ## Documentação
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md): as decisões, os limites e o que ficou de fora.
-- [`docs/relatorio-tecnico.pdf`](docs/relatorio-tecnico.pdf): a explicação do código, com excertos.
+- [`docs/relatorio-tecnico.pdf`](docs/relatorio-tecnico.pdf): a explicação do código, com excertos e resumos em palavras simples. Também em [Word](docs/relatorio-tecnico.docx).
 - [`docs/api.md`](docs/api.md): o contrato da API.
 - [`CLAUDE.md`](CLAUDE.md): as regras para trabalhar neste projeto.
 - [`ENUNCIADO.html`](ENUNCIADO.html): o enunciado original do desafio.
