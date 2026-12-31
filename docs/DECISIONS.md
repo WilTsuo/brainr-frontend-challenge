@@ -60,4 +60,4 @@ O ecrã dos lotes é um componente normal, e não um formulário descrito pelo b
 
 ## Uso de IA
 
-Usei o Claude para discutir opções, rever o código e escrever uma boa parte dele. Em `.claude/skills/add-field-type` está uma skill com os passos para criar um tipo de campo novo, e o `CLAUDE.md` tem as regras do projeto.
+Usei o Claude para discutir opções, rever o código e escrever uma boa parte dele. Em `.claude/skills` estão duas skills, uma para criar um formulário completo a partir da lista de campos e outra para criar um tipo de campo novo. O `CLAUDE.md` tem as regras do projeto.

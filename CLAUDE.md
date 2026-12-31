@@ -10,7 +10,8 @@ Before writing frontend code, ask: **can this be data from the backend?**
 
 | I want to… | Where |
 | --- | --- |
-| Add or change a form | `src/mock-server/forms/forms.ts` |
+| Add a form | Follow `.claude/skills/add-form/SKILL.md` |
+| Change a form | `src/mock-server/forms/forms.ts` |
 | Add a field for one customer | `extraFields`, in the same file |
 | Add a new kind of input | Follow `.claude/skills/add-field-type/SKILL.md` |
 | Change a business rule | The backend, in `src/mock-server`, and `docs/api.md` |
