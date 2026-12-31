@@ -13,6 +13,12 @@ export function DateField(props: FieldProps) {
   const { layoutProps, inputProps } = useFieldInput(props);
   const calendarRef = useRef<HTMLInputElement>(null);
 
+  function handleTextChange(newText: string) {
+    // Someone can also type yyyy-mm-dd, and it has to be a real date too.
+    const text = formatDate(newText);
+    onChange(parseDate(text) ?? text);
+  }
+
   return (
     <FieldLayout {...layoutProps}>
       <div className="date-field">
@@ -23,7 +29,7 @@ export function DateField(props: FieldProps) {
           placeholder={getText('dateFormat')}
           pattern="\d{2}/\d{2}/\d{4}"
           title={getText('dateFormat')}
-          onChange={(event) => onChange(parseDate(event.target.value) ?? event.target.value)}
+          onChange={(event) => handleTextChange(event.target.value)}
         />
         <button
           type="button"

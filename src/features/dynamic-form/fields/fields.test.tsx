@@ -30,6 +30,12 @@ describe('form fields', () => {
     await userEvent.type(screen.getByLabelText('Date'), '7');
 
     expect(handleChange).toHaveBeenLastCalledWith('2027-01-05');
+
+    // A date that does not exist is never reported as a valid one, whatever its format.
+    rerender(<DateField field={field} value="2027-02-3" onChange={handleChange} />);
+    await userEvent.type(screen.getByLabelText('Date'), '1');
+
+    expect(handleChange).toHaveBeenLastCalledWith('31/02/2027');
   });
 
   describe('SearchSelectField', () => {

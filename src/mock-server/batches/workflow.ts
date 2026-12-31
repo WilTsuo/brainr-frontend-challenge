@@ -28,7 +28,7 @@ function isOrderedBirdType(batchNumber: unknown, birdType: unknown): boolean {
 }
 
 // Two decimals, because sums of decimals are not exact: 0.1 + 0.2 is 0.30000000000000004.
-const round = (weight: number) => Math.round(weight * 100) / 100;
+export const round = (weight: number) => Math.round(weight * 100) / 100;
 
 export function getReceivedWeight(batchNumber: unknown): number {
   const reception = getDb().birdReceptions.find((candidate) => candidate.batchNumber === batchNumber);

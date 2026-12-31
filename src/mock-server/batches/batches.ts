@@ -6,7 +6,7 @@ import { getDb } from '../db';
 import type { Route } from '../routes';
 import { getSessionClient } from '../session/session';
 import { getTranslate, type Translate } from '../forms/translations';
-import { getDispatchedWeight, getReceivedWeight, isBatchApproved, isBatchReceived } from './workflow';
+import { getDispatchedWeight, getReceivedWeight, isBatchApproved, isBatchReceived, round } from './workflow';
 
 const STAGES = [
   { id: 'ORDERED', label: 'Ordered', progress: 1 },
@@ -120,7 +120,7 @@ export const listBatchOptions: Route = {
     const options = getBatchNumbers()
       .filter(isReady)
       .map((batchNumber) => {
-        const remaining = getReceivedWeight(batchNumber) - getDispatchedWeight(batchNumber);
+        const remaining = round(getReceivedWeight(batchNumber) - getDispatchedWeight(batchNumber));
         const label = remaining > 0 ? `${batchNumber} (${remaining} kg)` : batchNumber;
         return { batchNumber, label, fills: getFills(batchNumber, remaining) };
       });
