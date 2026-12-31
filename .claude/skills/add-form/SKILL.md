@@ -7,9 +7,23 @@ description: Build a complete new form from a list of fields, with its definitio
 
 A form is data. The frontend already draws any form, so **nothing in `src/features` or `src/app` should change**. If it seems to need a change, stop and explain why.
 
-## 1. Get the specification
+## 1. Ask for the specification
 
-Fill in this table with what was asked. Ask about anything missing that changes the result, all in one message, and suggest an answer for each question. Do not invent business rules.
+Talk in the language of the person, and in plain words: they may not be a programmer. Do not write any code in this step.
+
+Start from what the person already said, and never ask for it again.
+
+- **Nothing but the idea** ("create a form"): ask these four questions in one message, with an example of an answer:
+  1. What is the form for, and what is it called?
+  2. Which customers have it: all of them, or only some?
+  3. What does the person fill in? For each field: its name, and whether it is required.
+  4. Is there anything that must never be accepted, such as a date in the future or a repeated record?
+- **A list of fields without details**: do not ask field by field. Fill in the table below with your suggestions, mark each one with "(suggested)", and ask only what you cannot guess, such as a limit or a business rule.
+- **Everything is there**: go straight to the table.
+
+If something cannot be done with the types below, such as a list of lines inside the form or a field that appears depending on another, say so now and suggest the closest option.
+
+The result of this step is this table. Do not invent business rules.
 
 - **Form**: title, id in kebab-case, and which customers have it (all of them, or a list)
 - **Fields**, in the order they appear:
@@ -28,7 +42,7 @@ Types: `text`, `number`, `date`, `checkbox`, `select` and `search-select`.
 - For a date, `defaultValue: 'today'` is resolved when the form opens.
 - If a field needs another type, follow the `add-field-type` skill first.
 
-Show the finished table and wait for a yes before writing code.
+Show the finished table, ask "Is this right?" and wait. Build only after a clear yes. If the person changes something, show the table again.
 
 ## 2. Build it
 
