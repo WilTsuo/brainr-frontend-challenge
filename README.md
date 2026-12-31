@@ -8,7 +8,7 @@ O código do frontend é o mesmo nos três ecrãs. Só mudam os dados que o back
 
 ## Como correr
 
-É preciso o Node.js 20 ou superior.
+É preciso o Node.js 20.19 ou superior.
 
 ```bash
 npm install

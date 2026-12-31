@@ -34,6 +34,8 @@ GET /api/forms/<id>  →  Zod verifica  →  registo escolhe o componente de cad
 
 **`useReducer`, sem biblioteca de formulários.** O estado é pequeno, e as regras testam-se sem desenhar o ecrã. Mudava para React Hook Form com listas dentro do formulário ou validação enquanto se escreve.
 
+**Sass só para os estilos.** Evita repetir regras, como o contorno do foco. Não vai para o browser, porque é convertido em CSS no build.
+
 **Traduções sem biblioteca.** O frontend só tem cerca de 30 textos seus, porque o resto já vem traduzido do backend. Com plurais, ou com a troca de língua sem recarregar, usava o i18next.
 
 ## Porque fui além dos dois ecrãs
