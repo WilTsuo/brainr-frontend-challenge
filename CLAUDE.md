@@ -73,4 +73,4 @@ src/
 3. The two original screens, Production Order and Quality Inspection, still work.
 4. The commit has one purpose and a message such as `feat: …`, `fix: …`, `refactor: …`, `test: …` or `docs: …`.
 
-`README.md` and `ENUNCIADO.html` are the challenge statement. Do not edit them.
+`ENUNCIADO.html` is the challenge statement. Do not edit it.

@@ -49,7 +49,7 @@ O ecrã dos lotes é um componente normal, e não um formulário descrito pelo b
 - O backend simulado guarda os campos extra de cada cliente, mas só valida alguns. O certo era validar com a mesma definição que gera o formulário.
 - Um campo pode preencher outros, mas não os pode mostrar ou esconder. Também não há listas dentro de um formulário.
 - Separadores não servem para centenas de ecrãs. Em ecrãs estreitos já há uma lista, mas o certo era um menu com pesquisa.
-- A Lusiaves e a Campoaves são exemplos. Os campos e as regras foram imaginados por mim.
+- A Lusiaves e a Campoaves são exemplos. As ideias para os campos vieram de fontes públicas, e as regras foram imaginadas por mim.
 
 ## O que ficou de fora
 

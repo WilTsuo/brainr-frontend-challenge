@@ -1,77 +1,65 @@
-# Engineering Evolution Challenge — Frontend
+# Desafio técnico BRAINR: formulários descritos pelo backend
 
-> Este enunciado também está disponível numa versão formatada: abre [`ENUNCIADO.html`](ENUNCIADO.html) no browser.
+Resposta ao [desafio técnico](ENUNCIADO.html) da BRAINR para Frontend Developer. O projeto original tinha dois ecrãs escritos à mão. Aqui, **o backend descreve cada formulário e o frontend desenha-o**. Um ecrã novo, um campo só para um cliente ou uma ordem diferente passam a ser dados.
 
-Obrigado por participares nesta etapa. Este exercício não é um teste de "fazer funcionar": a aplicação já funciona. Interessa-nos perceber **como pensas a evolução de uma base de código** e **como defendes as decisões que tomas**.
+![A Ordem de Produção em três clientes: BRAINR, Lusiaves e Campoaves](docs/images/clientes.png)
 
-## Contexto
-
-Este repositório contém uma pequena aplicação React + TypeScript usada no chão de fábrica, com dois ecrãs de negócio:
-
-| Ecrã                   | Campos                             |
-| ---------------------- | ---------------------------------- |
-| **Production Order**   | Product, Quantity, Production date |
-| **Quality Inspection** | Product, Result, Inspection date   |
-
-A implementação é **intencionalmente simples**: cada ecrã foi escrito de forma isolada, como é comum nas primeiras versões de um produto.
-
-O backend é simulado dentro do browser, na pasta [`src/mock-server`](src/mock-server). O contrato da API está descrito em [`docs/api.md`](docs/api.md) e é validado pelos testes em [`src/mock-server/routes.test.ts`](src/mock-server/routes.test.ts).
-
-## O desafio
-
-O produto vai evoluir da seguinte forma:
-
-1. O produto passará a ter **centenas de interfaces semelhantes**.
-2. **Diferentes clientes** poderão necessitar de **diferentes campos**.
-3. Algumas alterações deverão ser possíveis **sem um novo deployment do frontend**.
-4. Deverá ser possível **acrescentar novos tipos de componentes**.
-5. O backend poderá devolver **erros de validação ou conflitos** durante a submissão.
-
-Evolui esta base de código para responder a estes requisitos.
-
-**Decides tu até onde faz sentido abstrair.** Não existe uma única solução certa, e uma solução maior não é necessariamente melhor. Os dois ecrãs existentes devem continuar a funcionar no fim.
-
-Não esperamos que resolvas tudo. **Preferimos uma solução parcial, coerente e bem justificada** a uma solução extensa que não consegues explicar. Na sessão depois da entrega vamos pedir-te que expliques as tuas decisões e o que ficou por fazer.
-
-## Regras
-
-- **Prazo:** fazes o exercício quando te der jeito, até à data de entrega que combinarmos contigo. Não há limite de horas de trabalho e mais trabalho não é necessariamente melhor.
-- **IA:** podes usar qualquer ferramenta de IA, ou nenhuma. Usar IA não penaliza nem beneficia. O que conta é a qualidade do resultado e o domínio que mostras sobre aquilo que entregas.
-- **Liberdade total sobre o código:** podes alterar, apagar ou reorganizar qualquer ficheiro.
-- **Backend:** a pasta `src/mock-server` representa o backend. Se a tua solução precisar de algo do backend que ainda não existe, podes simulá-lo aí. Nesse caso, documenta o contrato em `docs/api.md`. O código do frontend deve falar com o backend apenas por HTTP (`fetch`), nunca importando diretamente do `mock-server`.
-- **Dependências:** podes acrescentar bibliotecas. Prepara-te para explicar porquê.
-- **Aspeto visual:** não é avaliado. Mantém-no simples. Se acrescentares UI, usa as variáveis CSS de [`src/styles.css`](src/styles.css), que seguem o design system da BRAINR.
-
-## O que entregas
-
-**O código**, num repositório git. Faz commits à medida que avanças: ajuda-nos a perceber o teu processo (não avaliamos a quantidade de commits).
+O código do frontend é o mesmo nos três ecrãs. Só mudam os dados que o backend envia.
 
 ## Como correr
 
-Requisitos: Node.js 20 ou superior.
+É preciso o Node.js 20 ou superior.
 
 ```bash
 npm install
-npm run dev        # aplicação em http://localhost:5173
-npm test           # testes (Vitest + Testing Library)
-npm run build      # verificação de tipos + build de produção
+npm run dev        # http://localhost:5173
+npm test           # testes
+npm run build      # verificação de tipos e build de produção
 ```
 
-## Estrutura inicial
+Para ver a aplicação em português, abre <http://localhost:5173/?lang=pt>.
+
+## O que experimentar
+
+Na página inicial, escolhe um cliente. Os dados ficam em memória e perdem-se ao recarregar a página.
+
+| Cliente | O que mostra |
+| --- | --- |
+| **BRAINR** | Os dois ecrãs originais. Grava a mesma ordem duas vezes para ver um conflito. |
+| **Lusiaves** | Campos e tema próprios, e um lote seguido da ordem à expedição. Na Expedição, escolhe o lote L-102 e vê os campos a preencherem-se. |
+| **Campoaves** | Os mesmos passos, com outros campos e sem o corte. |
+
+A Lusiaves e a Campoaves são só exemplos. As regras foram imaginadas e não representam os requisitos destas empresas.
+
+## Como responde aos requisitos
+
+| Requisito | Resposta | Onde |
+| --- | --- | --- |
+| 1. Centenas de interfaces semelhantes | Um só componente desenha qualquer formulário | [`FormRenderer.tsx`](src/features/dynamic-form/FormRenderer.tsx) |
+| 2. Campos diferentes por cliente | O backend escolhe os campos a partir da sessão | [`forms.ts`](src/mock-server/forms/forms.ts) |
+| 3. Alterações sem deploy do frontend | A definição é pedida quando o ecrã abre | [`FormScreen.tsx`](src/features/dynamic-form/FormScreen.tsx) |
+| 4. Novos tipos de componentes | Um registo liga cada tipo ao seu componente | [`fieldRegistry.ts`](src/features/dynamic-form/fields/fieldRegistry.ts) |
+| 5. Erros de validação e conflitos | Os dois formatos do backend são convertidos num só | [`normalizeErrors.ts`](src/features/dynamic-form/api/normalizeErrors.ts) |
+
+O que ficou por fazer, como a navegação para centenas de ecrãs, está em [Limites](docs/DECISIONS.md#limites).
+
+## Estrutura
 
 ```
 src/
-  app/                  App e navegação
+  app/                página inicial, sessão e navegação
+  components/         peças usadas por mais de um ecrã
   features/
-    production-order/   ecrã Production Order
-    quality-inspection/ ecrã Quality Inspection
-  mock-server/          backend simulado (rotas, dados em memória)
-  test/                 configuração dos testes
-  styles.css            estilos e variáveis CSS
-public/                 logótipo
-docs/api.md             contrato da API
-README.md               este enunciado, em texto
-ENUNCIADO.html          este enunciado, formatado (abre no browser)
+    dynamic-form/     desenha, preenche e grava qualquer formulário
+    batches/          ecrã dos lotes
+  lib/                funções pequenas, sem interface
+  mock-server/        backend simulado
 ```
 
-Bom trabalho!
+## Documentação
+
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): as decisões, os limites e o que ficou de fora.
+- [`docs/relatorio-tecnico.pdf`](docs/relatorio-tecnico.pdf): a explicação do código, com excertos.
+- [`docs/api.md`](docs/api.md): o contrato da API.
+- [`CLAUDE.md`](CLAUDE.md): as regras para trabalhar neste projeto.
+- [`ENUNCIADO.html`](ENUNCIADO.html): o enunciado original do desafio.
